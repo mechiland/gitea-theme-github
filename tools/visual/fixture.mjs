@@ -7,10 +7,40 @@ import {execFileSync, spawnSync} from 'node:child_process';
 export const OWNER = 'visual-owner';
 export const PASSWORD = 'visual-fixture-password-2026'; // Disposable, loopback-only test instances.
 export const REPO = `/${OWNER}/theme-playground`;
+export const ISSUE_FORM_PATH = '.gitea/ISSUE_TEMPLATE/feedback.yaml';
 const DATE = '2026-01-01T00:00:00Z';
 const identity = {name: 'Visual Owner', email: 'owner@example.invalid'};
 const commit = {author: identity, committer: identity, dates: {author: DATE, committer: DATE}};
 const docker = (...args) => execFileSync('docker', args, {encoding: 'utf8'}).trim();
+const issueForm = `name: Feature request
+about: Describe a change you would like to see.
+title: '[Request] '
+body:
+  - type: markdown
+    attributes:
+      value: Tell us what you would like to change.
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Choose the relative priority.
+      options:
+        - Normal
+        - Urgent
+  - type: textarea
+    id: context
+    attributes:
+      label: Background
+      description: Describe what happens today.
+      placeholder: A short example helps.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Goal
+      placeholder: Describe the result you want.
+`;
 
 async function freePort() {
   const server = net.createServer();
@@ -101,7 +131,8 @@ async function seed({url, name}) {
   const layout = 'export const spacing = {\n  small: 4,\n  medium: 8,\n};\n';
   const readme = '# Theme playground\n\nA stable fixture for GitHub theme visual tests.\n\n## Components\n\n- Buttons, navigation and repository files\n- Issue comments and pull request reviews\n\n| Theme | Schemes |\n| --- | --- |\n| GitHub | Light and dark |\n\n> [!NOTE]\n> Review menus must remain visible outside their thread.\n';
   const repo = `/repos${REPO}`;
-  await api('POST', `${repo}/contents`, {...commit, branch: 'main', message: 'Add visual fixtures', files: Object.entries({'README.md': readme, 'src/colors.go': colors, 'src/layout.ts': layout}).map(([file, content]) => ({operation: 'create', path: file, content: Buffer.from(content).toString('base64')}))});
+  const files = {'README.md': readme, 'src/colors.go': colors, 'src/layout.ts': layout, [ISSUE_FORM_PATH]: issueForm};
+  await api('POST', `${repo}/contents`, {...commit, branch: 'main', message: 'Add visual fixtures', files: Object.entries(files).map(([file, content]) => ({operation: 'create', path: file, content: Buffer.from(content).toString('base64')}))});
   const label = await api('POST', `${repo}/labels`, {name: 'bug', color: 'd73a4a', description: 'Something is not working'});
   await api('POST', `${repo}/issues`, {title: 'Keep review menus fully visible', body: 'Comment menus should extend beyond the review thread.\n\n- [x] Desktop\n- [ ] Mobile\n\n```css\n.review-thread { overflow: visible; }\n```', labels: [label.id]});
   await api('POST', `${repo}/issues/1/comments`, {body: 'Please check light and dark themes, including the last menu item.'}, 'visual-reviewer');
