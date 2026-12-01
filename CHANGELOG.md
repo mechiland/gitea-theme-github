@@ -1,9 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 - 2026-12-01
 
-- Preserve Gitea 28.4's plain-text paste behavior when copying selected code from file and blame pages.
-- Add Gitea 28.4.0 to the compatibility and visual regression matrices alongside the existing versions.
+### Fixes
+
+- Preserve plain-text pasting when copying selected code from file and blame pages on Gitea 28.4. Render the upstream code table markup for each supported Gitea version. See [#12](https://github.com/mechiland/gitea-theme-github/pull/12).
+- Restore field spacing and alignment in YAML issue forms. See [#11](https://github.com/mechiland/gitea-theme-github/pull/11).
+
+### Compatibility
+
+- Verify one installable package on Gitea 1.27.3 and 28.0.0–28.4.0. Visual CI covers Gitea 1.27.3, 28.2.0, and 28.4.0.
+
+### Upgrading from 0.3.0
+
+Extract the new package over the existing installation, then run `gitea manager reload-templates` or restart Gitea.
+
+[Full comparison](https://github.com/mechiland/gitea-theme-github/compare/v0.3.0...v0.3.1)
 
 ## 0.3.0 - 2026-11-02
 
