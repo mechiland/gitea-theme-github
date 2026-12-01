@@ -75,7 +75,7 @@ async function forcedNavbar(theme) {
 try {
   fs.mkdirSync(path.join(custom, 'conf'), {recursive: true});
   execFileSync('tar', ['-xzf', archive, '-C', custom]);
-  // Start with upstream templates to capture the native forced-password navbar for this exact version.
+  // Capture native behavior on this exact version before loading the package templates.
   fs.renameSync(path.join(custom, 'templates'), path.join(custom, 'templates-package'));
   fs.writeFileSync(path.join(custom, 'conf/app.ini'), `APP_NAME = Compatibility test\nRUN_MODE = prod
 [database]
@@ -120,7 +120,7 @@ LEVEL = Warn
   const repo = `${admin}/showcase`, repoApi = `/repos/${repo}`;
   await api('POST', '/user/repos', {name: 'showcase', auto_init: true, default_branch: 'main'});
   const readme = '# Compatibility\n\n```go\nfmt.Println("compatibility")\n```\n\n```mermaid\ngraph LR\nA-->B\n```\n';
-  for (const [file, text] of [['.editorconfig', 'root = true\n[*]\nindent_style = space\nindent_size = 4\n'], ['src/main.go', 'package main\n\nfunc main() {}\n'], ['GUIDE.md', readme]]) {
+  for (const [file, text] of [['.editorconfig', 'root = true\n[*]\nindent_style = space\nindent_size = 4\n'], ['src/main.go', 'package main\n\nfunc main() {\n    // copied | code\n}\n'], ['GUIDE.md', readme]]) {
     await api('POST', `${repoApi}/contents/${file}`, {content: Buffer.from(text).toString('base64'), message: `Add ${file}`});
   }
   const issue = await api('POST', `${repoApi}/issues`, {title: 'Compatibility issue', body: readme});
@@ -131,6 +131,23 @@ LEVEL = Warn
   await api('POST', `${repoApi}/wiki/new`, {title: 'Home', content_base64: Buffer.from(readme).toString('base64')});
   browser = await launchBrowser();
   const nativeBefore = await forcedNavbar('gitea-auto');
+  const ctx = await browser.newContext({locale: 'en-US', permissions: ['clipboard-read', 'clipboard-write']});
+  const page = lastPage = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await api('PATCH', '/user/settings', {theme: 'gitea-auto'});
+  await login(page);
+  const sourceRoute = `/${repo}/src/branch/main/src/main.go`;
+  const blameRoute = `/${repo}/blame/branch/main/src/main.go`;
+  const issueRoute = `/${repo}/issues/${issue.number}`;
+  const codeTable = page.locator('.file-view-container .file-view > table');
+  const pasteMarker = 'data-paste-markdown-skip';
+  const nativePasteMarkers = new Map();
+  for (const route of [sourceRoute, blameRoute]) {
+    await page.goto(base + route);
+    nativePasteMarkers.set(route, await codeTable.getAttribute(pasteMarker));
+  }
+
   // The image chowns /data to git at startup; the host runner no longer owns this directory on Linux.
   docker('exec', '-u', 'git', container, 'mv', '/data/gitea/templates-package', '/data/gitea/templates');
   docker('exec', '-u', 'git', container, 'gitea', 'manager', 'reload-templates', '--config', '/data/gitea/conf/app.ini');
@@ -138,18 +155,32 @@ LEVEL = Warn
   await forcedNavbar('github-auto');
   check('native navbar preserved; GitHub forced-password layout at 1440 and 390px');
 
-  const ctx = await browser.newContext({locale: 'en-US', permissions: ['clipboard-read', 'clipboard-write']});
-  const page = lastPage = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  await login(page);
   const routes = ['/', '/user/settings', '/user/settings/appearance', '/user/settings/keys', `/${repo}`, `/${repo}/src/branch/main/src`,
-    `/${repo}/src/branch/main/src/main.go`, `/${repo}/src/branch/main/GUIDE.md`, `/${repo}/blame/branch/main/src/main.go`, `/${repo}/commits/branch/main`,
-    `/${repo}/issues`, `/${repo}/issues/${issue.number}`, `/${repo}/pulls/${pr.number}`, `/${repo}/pulls/${pr.number}/commits`,
+    sourceRoute, `/${repo}/src/branch/main/GUIDE.md`, blameRoute, `/${repo}/commits/branch/main`,
+    `/${repo}/issues`, issueRoute, `/${repo}/pulls/${pr.number}`, `/${repo}/pulls/${pr.number}/commits`,
     `/${repo}/pulls/${pr.number}/commits/${commit.commit.sha}`, `/${repo}/pulls/${pr.number}/files?style=unified`, `/${repo}/pulls/${pr.number}/files?style=split`, `/${repo}/wiki/Home`, `/${repo}/settings`];
   if (!version.startsWith('1.')) routes.push('/user/settings/audit_logs', '/-/admin/monitor/audit_logs', `/${repo}/actions/job_queue`);
   for (const theme of ['github-auto', 'gitea-auto']) {
     await api('PATCH', '/user/settings', {theme});
+    for (const [route, nativeMarker] of nativePasteMarkers) {
+      await page.goto(base + route);
+      assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+      const marker = await codeTable.getAttribute(pasteMarker);
+      if (nativeMarker !== null) {
+        // Select the containing page so Chromium copies the code table as HTML as well as text.
+        await page.getByRole('main').selectText();
+        await page.keyboard.press('ControlOrMeta+KeyC');
+        await page.goto(base + issueRoute);
+        await page.waitForFunction(() => window.config?.frontendInited);
+        const comment = page.locator('#comment-form textarea[name="content"]');
+        await comment.press('ControlOrMeta+KeyV');
+        const pasted = await comment.inputValue();
+        assert.ok(pasted.includes('copied | code'), `${theme} ${route}: selected code must paste as text`);
+        assert.ok(!pasted.includes('copied \\| code'), `${theme} ${route}: selected code was converted to a Markdown table`);
+      }
+      assert.equal(marker, nativeMarker, `${theme} ${route}: preserve the upstream code table paste attribute`);
+    }
+    check(`${theme} preserves upstream code paste behavior on file and blame pages`);
     for (const scheme of ['light', 'dark']) for (const width of [1440, 390]) {
       await page.emulateMedia({colorScheme: scheme});
       await page.setViewportSize({width, height: 900});

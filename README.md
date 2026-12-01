@@ -3,7 +3,7 @@
 [![Build & release](https://github.com/mechiland/gitea-theme-github/actions/workflows/release.yml/badge.svg)](https://github.com/mechiland/gitea-theme-github/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A GitHub look-and-feel theme for **Gitea 1.27.x and 28.x** (tested on 1.27.3, 28.0.0, 28.1.0, 28.2.0 and 28.3.0; one package for all), in light, dark and auto (follows the OS color scheme).
+A GitHub look-and-feel theme for **Gitea 1.27.x and 28.x** (tested on 1.27.3 and 28.0.0–28.4.0; one package for all), in light, dark and auto (follows the OS color scheme).
 
 It is built from GitHub's own open-source design system, not by recolouring Gitea:
 - every color, size, radius, shadow, type and motion value comes from [Primer Primitives](https://primer.style/product/primitives/) (`@primer/primitives` 11.10.0);
@@ -91,7 +91,7 @@ With the Docker image, you can set the same values with environment variables in
 ```yaml
 services:
   server:
-    image: docker.gitea.com/gitea:28.3.0   # or 1.27.3 / another supported 28.x version
+    image: docker.gitea.com/gitea:28.4.0   # or 1.27.3 / another supported 28.x version
     environment:
       - GITEA__ui__THEMES=gitea-auto,gitea-light,gitea-dark,github-auto,github-light,github-dark
       - GITEA__ui__DEFAULT_THEME=github-auto
@@ -164,19 +164,19 @@ Captures and reports are local artifacts: `shots/`, `docs/reference/`, `docs/pag
 ### Compatibility and CI / releases
 
 One package supports both **Gitea 1.27.x and 28.x**. The CI matrix is defined once in
-[`build/gitea-versions.json`](build/gitea-versions.json): **1.27.3, 28.0.0, 28.1.0, 28.2.0 and 28.3.0**.
+[`build/gitea-versions.json`](build/gitea-versions.json): **1.27.3 and 28.0.0–28.4.0**.
 It is also used for upstream source checks and the package's `INSTALL.md` and `COMPATIBILITY.json`.
 Older 1.27 patch releases are not separate CI targets. A future Gitea release is added to this matrix after review;
 existing targets stay in the matrix when support is extended.
 
 [`.github/workflows/release.yml`](.github/workflows/release.yml) runs on every push and pull request:
 
-1. visual regression on Gitea 1.27.3 and 28.2.0 (light/dark, desktop/mobile), with screenshot diffs and reports;
+1. visual regression on Gitea 1.27.3, 28.2.0 and 28.4.0 (light/dark, desktop/mobile), with screenshot diffs and reports;
 2. run build regression tests, fetch all matrix versions' upstream sources, and check selectors against each version;
 3. build the release candidate with strict checks and the **340 KB** budget, then package **once** for the compatibility matrix;
 4. install that unchanged archive in a fresh container for every matrix version;
 5. check native and GitHub navigation, forced password changes, repository/file/blame/wiki/issue/PR pages,
-   theme switching, Mermaid and code copy, in light/dark at 1440/390px;
+   theme switching, Mermaid, code copy and the upstream behavior for pasting selected code, in light/dark at 1440/390px;
 6. retain screenshots, logs and a JSON report recording the archive SHA-256 for each version.
 
 The visual jobs must pass before packaging the release candidate or publishing. They create their own fixed test data and
@@ -192,7 +192,7 @@ To run the same container check locally (requires Docker and Playwright Chromium
 ```bash
 npx playwright install chromium
 npm run package
-npm run compat -- --version 28.3.0 --package dist/gitea-theme-github-<version>-gitea1.27-28.tar.gz
+npm run compat -- --version 28.4.0 --package dist/gitea-theme-github-<version>-gitea1.27-28.tar.gz
 ```
 
 Use each version from the matrix to run the complete check. The tool creates disposable data and removes its
@@ -206,8 +206,8 @@ Page-scope reports and live caches are separated by version under `.cache/page-s
 the instance URL and are checked against its running version:
 
 ```bash
-node build/page-scope-check.mjs --version 28.3.0 --strict
-GITEA_URL=http://localhost:3001 node build/page-scope-check.mjs --version 28.3.0 --live
+node build/page-scope-check.mjs --version 28.4.0 --strict
+GITEA_URL=http://localhost:3001 node build/page-scope-check.mjs --version 28.4.0 --live
 ```
 
 The live command needs an authenticated shoot-tool session for that instance; after `npm run upstream`, normal build and source checks need no network access. Set `GITEA_STORAGE_STATE` to select a browser storage-state file for a live check.
