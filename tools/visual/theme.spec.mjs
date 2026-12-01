@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {test as base, expect} from 'playwright/test';
+import {ISSUE_FORM_PATH} from './fixture.mjs';
 
 const state = JSON.parse(fs.readFileSync(process.env.VISUAL_STATE, 'utf8'));
 const test = base.extend({
@@ -86,6 +87,7 @@ for (const [name, route] of [
   ['repository', ''],
   ['issue list', '/issues'],
   ['issue conversation', '/issues/1'],
+  ['blank issue form', '/issues/new'],
 ]) {
   test(name, async ({page, reference}, testInfo) => {
     await open(reference, state.reference.url + state.repo + route);
@@ -93,6 +95,36 @@ for (const [name, route] of [
     await compare(page, reference, testInfo, 'page.png');
   });
 }
+
+test('YAML issue form aligns and separates its fields', async ({page}, testInfo) => {
+  await open(page, state.candidate.url + state.repo + `/issues/new?template=${encodeURIComponent(ISSUE_FORM_PATH)}`);
+  const form = page.locator('#new-issue');
+  const panel = form.locator('.avatar-content-left-arrow');
+  const title = form.locator('#issue_title');
+  const intro = form.getByText('Tell us what you would like to change.');
+  const priority = form.getByRole('heading', {name: 'Priority'});
+  const caption = form.getByText('Choose the relative priority.');
+  const dropdown = form.locator('.selection.dropdown').filter({has: page.locator('[name="form-field-priority"]')});
+  const background = form.getByRole('heading', {name: /Background/});
+  const context = form.locator('textarea[name="form-field-context"]');
+  const goal = form.getByRole('heading', {name: 'Goal'});
+  const outcome = form.locator('textarea[name="form-field-outcome"]');
+  const submit = form.getByRole('button', {name: 'Create issue'});
+  await expect(outcome).toBeVisible();
+  await testInfo.attach('issue-form', {body: await page.screenshot({animations: 'disabled', caret: 'hide'}), contentType: 'image/png'});
+
+  const [frame, titleBox, introBox, priorityBox, captionBox, dropdownBox, backgroundBox, contextBox, goalBox, outcomeBox, submitBox] =
+    await Promise.all([panel, title, intro, priority, caption, dropdown, background, context, goal, outcome, submit].map((locator) => locator.boundingBox()));
+  expect.soft(titleBox.x - frame.x, 'Form inset').toBeGreaterThanOrEqual(12);
+  for (const field of [introBox, dropdownBox, contextBox, outcomeBox]) {
+    expect.soft(field.x, 'Fields share the title input’s left edge').toBeCloseTo(titleBox.x, 0);
+  }
+  for (const [previous, next] of [[titleBox, introBox], [introBox, priorityBox], [dropdownBox, backgroundBox], [contextBox, goalBox], [outcomeBox, submitBox]]) {
+    expect.soft(next.y - (previous.y + previous.height), 'Space between fields').toBeGreaterThanOrEqual(12);
+  }
+  await expect.soft(priority).toHaveCSS('font-size', '14px');
+  expect.soft(dropdownBox.y - (captionBox.y + captionBox.height), 'Space below the field description').toBeGreaterThanOrEqual(4);
+});
 
 for (const view of ['conversation', 'unified', 'split']) {
   test(`PR ${view} menus`, async ({page, reference}, testInfo) => {

@@ -34,6 +34,30 @@
   height: var(--control-medium-size);
 }
 
+/* YAML issue forms stack their own fields inside the Box. */
+#new-issue .ui.segment.avatar-content-left-arrow:has(> input[name="template-file"]) {
+  padding: var(--base-size-16);
+}
+
+#new-issue .ui.segment:has(> input[name="template-file"]) > .field {
+  margin-bottom: var(--base-size-16);
+}
+
+#new-issue .ui.segment:has(> input[name="template-file"]) > :is(.field:first-child, .flex-text-block:last-child) {
+  padding: 0;
+}
+
+#new-issue input[name="template-file"] ~ .field > h3 {
+  margin: 0 0 var(--base-size-4);
+  font-size: var(--text-body-size-medium);
+  line-height: var(--base-size-20);
+}
+
+#new-issue input[name="template-file"] ~ .field > .help {
+  display: block;
+  margin: 0 0 var(--base-size-4);
+}
+
 /* ---- editor header strip ---- */
 :is(#comment-form, #new-issue, .code-comments-list form.comment-form) .combo-markdown-editor {
   position: relative;
