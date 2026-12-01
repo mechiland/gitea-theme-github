@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Preserve Gitea 28.4's plain-text paste behavior when copying selected code from file and blame pages.
+- Add Gitea 28.4.0 to the compatibility and visual regression matrices alongside the existing versions.
+
 ## 0.3.0 - 2026-11-02
 
 ### Compatibility

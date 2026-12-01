@@ -105,7 +105,7 @@
 			{{else if .IsPlainText}}
 				<pre>{{if .FileContent}}{{.FileContent}}{{end}}</pre>
 			{{else if .FileContent}}
-				<table>
+				<table{{if and (StringUtils.HasPrefix AppVer "28.") (Eval (index (StringUtils.Split AppVer ".") 1) ">=" 4)}} data-paste-markdown-skip{{end}}>
 					<tbody>
 					{{range $idx, $code := .FileContent}}
 						{{$line := Eval $idx "+" 1}}

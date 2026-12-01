@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, '../..');
 process.chdir(root);
 // Share checked upstream sources with the reference checkout when it also supports the version matrix.
 process.env.GITEA_SOURCE_ROOT ||= path.join(root, '.cache/gitea-sources');
-const version = process.env.VISUAL_GITEA_VERSION || '28.2.0';
+const version = process.env.VISUAL_GITEA_VERSION || '28.4.0';
 if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('VISUAL_GITEA_VERSION must be an exact Gitea version.');
 const baseline = JSON.parse(fs.readFileSync(new URL('./baseline.json', import.meta.url), 'utf8'));
 if (!/^[a-f0-9]{40}$/.test(baseline.ref)) throw new Error('The visual baseline must pin an approved, full commit SHA.');

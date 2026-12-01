@@ -1,6 +1,6 @@
 # Disposable Gitea compatibility checks
 
-`build/gitea-versions.json` defines the five CI targets: 1.27.3 and 28.0.0–28.3.0.
+`build/gitea-versions.json` defines the CI targets for 1.27.3 and 28.0.0–28.4.0.
 Build once, then test the **same tarball** against each version. No Gitea-specific package variant is generated.
 
 ```sh
@@ -11,7 +11,7 @@ npm run lint -- --strict
 npm run build -- --strict
 npm run package
 npx playwright install chromium
-npm run compat -- --version 28.3.0 --package dist/gitea-theme-github-<version>-gitea1.27-28.tar.gz
+npm run compat -- --version 28.4.0 --package dist/gitea-theme-github-<version>-gitea1.27-28.tar.gz
 ```
 
 The check needs Docker. It chooses a free loopback port and creates a unique container with a fresh SQLite database,
@@ -22,7 +22,9 @@ The native forced-password navbar is rendered first with upstream templates, the
 The GitHub forced-password navbar must use the common flex layout. Both are captured at desktop/mobile widths.
 Repository home, directory, file, blame, commit history, issue, PR conversation/commits/diffs, wiki and settings pages
 are opened with GitHub/native auto themes, light/dark schemes and 1440/390px viewports. The check also exercises fixed
-light/dark themes, Mermaid rendering and actual clipboard copy. It rejects render errors, unexpected login redirects,
+light/dark themes, Mermaid rendering and the code copy button. It checks that the file and blame templates preserve
+the upstream paste attribute on every version. On versions with the plaintext fix, it also selects code and pastes
+it into an issue comment using the browser clipboard. The suite rejects render errors, unexpected login redirects,
 JavaScript exceptions, unlayered index.css and GitHub-theme horizontal overflow.
 
 Reports and screenshots are written to `shots/compat/<version>/` (override with `--out`). `report.json` records the

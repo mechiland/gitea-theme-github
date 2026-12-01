@@ -1,7 +1,7 @@
 # Visual regression tests
 
-Every pull request, push to `main` and release tag runs this suite on **Gitea 1.27.3 and 28.2.0**.
-The build/package/release job requires both visual jobs to pass.
+Every pull request, push to `main` and release tag runs this suite on **Gitea 1.27.3, 28.2.0 and 28.4.0**.
+The build/package/release job requires all visual jobs to pass.
 
 The suite builds the approved commit in `baseline.json` and the candidate, installs their complete
 packages into two disposable Gitea containers, and seeds both through the API. It uses no developer
@@ -29,7 +29,7 @@ Requires Node 24 and Docker. The runner only creates and removes its own `theme-
 ```sh
 npm ci
 npx playwright install chromium
-npm run test:visual                         # Gitea 28.2.0
+npm run test:visual                         # Gitea 28.4.0
 VISUAL_GITEA_VERSION=1.27.3 npm run test:visual
 npm run test:visual -- --project=light-390 --grep 'PR split menus'
 ```
@@ -46,7 +46,7 @@ PNGs, pixel diffs on comparison failures, traces, JSON results and both Gitea lo
 comparison fails the job; CI never uses `--update-snapshots` to accept new output.
 
 ```sh
-npx playwright show-report shots/visual/28.2.0/report
+npx playwright show-report shots/visual/28.4.0/report
 npx playwright show-trace <path-to-trace.zip>
 ```
 

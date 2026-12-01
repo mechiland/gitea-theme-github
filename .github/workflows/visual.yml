@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gitea: ['1.27.3', '28.2.0']
+        gitea: ['1.27.3', '28.2.0', '28.4.0']
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       VISUAL_GITEA_VERSION: ${{ matrix.gitea }}
