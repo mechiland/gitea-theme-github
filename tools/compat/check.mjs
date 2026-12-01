@@ -153,6 +153,7 @@ LEVEL = Warn
   docker('exec', '-u', 'git', container, 'gitea', 'manager', 'reload-templates', '--config', '/data/gitea/conf/app.ini');
   assert.equal(await forcedNavbar('gitea-auto'), nativeBefore, 'the package must preserve this version’s native forced-password navbar');
   await forcedNavbar('github-auto');
+  lastPage = page;
   check('native navbar preserved; GitHub forced-password layout at 1440 and 390px');
 
   const routes = ['/', '/user/settings', '/user/settings/appearance', '/user/settings/keys', `/${repo}`, `/${repo}/src/branch/main/src`,
