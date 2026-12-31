@@ -6,13 +6,15 @@
    "repo/actions/list.tmpl"
   ],
   "waived": {
-   "repo/settings/actions.tmpl": "inert: probe 0/18 on /settings/actions/runners"
+   "repo/settings/actions.tmpl": "inert: probe 0/18 on /settings/actions/runners",
+   "repo/settings/actions/actions.tmpl": "inert: probe 0/18 on /settings/actions/runners; 29.x path of the same page"
   }
  },
  ".organization.projects": [
   "org/projects/list.tmpl",
   "org/projects/new.tmpl",
-  "org/projects/view.tmpl"
+  "org/projects/view.tmpl",
+  "org/projects/workflows.tmpl"
  ],
  ".packages": {
   "intended": [
@@ -45,15 +47,18 @@
   "org/projects/list.tmpl",
   "org/projects/new.tmpl",
   "org/projects/view.tmpl",
+  "org/projects/workflows.tmpl",
   "repo/projects/list.tmpl",
   "repo/projects/new.tmpl",
-  "repo/projects/view.tmpl"
+  "repo/projects/view.tmpl",
+  "repo/projects/workflows.tmpl"
  ],
  ".projects.repository": [
   "org/projects/view.tmpl",
   "repo/projects/list.tmpl",
   "repo/projects/new.tmpl",
-  "repo/projects/view.tmpl"
+  "repo/projects/view.tmpl",
+  "repo/projects/workflows.tmpl"
  ],
  ".view-project": [
   "org/projects/view.tmpl",

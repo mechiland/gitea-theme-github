@@ -6,9 +6,10 @@
      .stopwatch-link/-commit/-cancel/-issue, .header-stopwatch-dot (stopwatch.ts), Fomantic .ui.dropdown.jump.item
      menus, the custom/extra_links hook. #navbar-expand-toggle is intentionally absent (common-page.ts returns early).
      The hamburger is a native <details> disclosure (no JavaScript). Every link, condition, href and locale key of the
-     upstream navbar is kept; only the arrangement changes. Works on Gitea 1.27.x and 28.x ($gitea1 below). Styled by src/navigation (.gh-app-header*) and
+     upstream navbar is kept; only the arrangement changes. Works on Gitea 1.27.x, 28.x and 29.x ($gitea1, $gitea29 below). Styled by src/navigation (.gh-app-header*) and
      src/pages/auth (.gh-app-header--auth). */ -}}
 {{- $gitea1 := StringUtils.HasPrefix AppVer "1."}}
+{{- $gitea29 := StringUtils.HasPrefix AppVer "29."}}
 {{- $isAuth := and (not .IsSigned) (or .PageIsSignIn .PageIsSignUp .IsResetRequest .IsResetForm .IsResetDisable
 	(StringUtils.HasPrefix (StringUtils.ToString .Link) (print AppSubUrl "/user/two_factor"))
 	(StringUtils.HasPrefix (StringUtils.ToString .Link) (print AppSubUrl "/user/webauthn"))
@@ -199,8 +200,8 @@
 	{{end}}
 
 	{{$activeStopwatch := and .PageGlobalData (call .PageGlobalData.GetActiveStopwatch)}}
-	{{/* Gitea 28.x renders the popup always so a real-time push can show the stopwatch without a reload (go-gitea/gitea#39562) */}}
-	{{if or $activeStopwatch (not $gitea1)}}
+	{{/* Gitea 28.x renders the popup always so a real-time push can show the stopwatch without a reload (go-gitea/gitea#39562); on 29.x it is part of base/head_navbar_icons */}}
+	{{if and (not $gitea29) (or $activeStopwatch (not $gitea1))}}
 		<div class="active-stopwatch-popup tippy-target">
 			<div class="flex-text-block tw-p-3">
 				<a class="stopwatch-link flex-text-block muted" {{if $activeStopwatch}}href="{{$activeStopwatch.IssueLink}}"{{end}}>

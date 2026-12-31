@@ -51,8 +51,10 @@ body:has(> .full.height > .page-content > .secondary-nav > .ui.container > .repo
   flex: none;
 }
 
-/* ---------- IconButtons (hamburger, search link, Issues, Pull requests, stopwatch, bell) and "+ ▾" ---------- */
+/* ---------- IconButtons (hamburger, search link, Issues, Pull requests, stopwatch, bell) and "+ ▾" ----------
+   29.x: base/head_navbar_icons takes no class, so its stopwatch and bell are selected by position */
 .gh-icon-btn,
+.gh-app-header-end > .item:is(.active-stopwatch, [href$="/notifications"]),
 .gh-app-header-create {
   display: flex;
   align-items: center;
@@ -74,12 +76,14 @@ body:has(> .full.height > .page-content > .secondary-nav > .ui.container > .repo
 }
 
 .gh-app-header .gh-icon-btn:hover,
+.gh-app-header-end > .item:is(.active-stopwatch, [href$="/notifications"]):hover,
 .gh-app-header .gh-app-header-create:hover {
   background: var(--control-transparent-bgColor-hover);
   color: var(--fgColor-muted);
 }
 
 .gh-app-header .gh-icon-btn:active,
+.gh-app-header-end > .item:is(.active-stopwatch, [href$="/notifications"]):active,
 .gh-app-header .gh-app-header-create.active {
   background: var(--control-transparent-bgColor-active);
 }
@@ -128,6 +132,7 @@ body:has(> .full.height > .page-content > .secondary-nav > .ui.container > .repo
 #navbar-logo {
   display: flex;
   flex: none;
+  margin: 0; /* 29.x: 8px 0 */
   border-radius: var(--borderRadius-full);
 }
 

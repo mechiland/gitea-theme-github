@@ -32,7 +32,7 @@
 
 /* runs list kebab: Gitea's `tw-p-2` is `padding: .5rem !important` (7px on the 14px root) — github.com's
    timeline-comment-action btn-link is 24x34: 8px 4px padding + 1px border around the 16px octicon */
-.page-content.repository.actions .run-list .run-list-item-trailing > .ui.dropdown.jump.tw-p-2 {
+.page-content.repository.actions .run-list .run-list-item-trailing > .ui.dropdown:is(.jump, .interact-bg).tw-p-2 {
   padding: calc(var(--base-size-8) + var(--borderWidth-thin)) var(--base-size-4) !important;
 }
 

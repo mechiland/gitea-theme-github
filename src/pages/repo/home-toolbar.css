@@ -97,20 +97,20 @@
 }
 
 /* "Go to file": github.com 204px medium TextInput with a leading octicon-search (Vue RepoFileSearch mount:
-   .repo-file-search-container > div > .ui.small.input > input + kbd) */
-.repo-grid-filelist-sidebar .repo-file-search-container {
+   .repo-file-search-container > div > .ui.small.input > input + kbd; 29.x: no class, [data-global-init="initRepoFileSearch"]) */
+.repo-grid-filelist-sidebar :is(.repo-file-search-container, [data-global-init="initRepoFileSearch"]) {
   width: calc(var(--base-size-96) * 2 + var(--base-size-12));
 }
 
 /* the field itself: same 32px TextInput with the search octicon on repo home and in the directory / file view
    (view_content.tmpl renders the same .repo-button-row-right on every code view; Gitea: 30px, no icon) */
-.repo-file-search-container .input {
+:is(.repo-file-search-container, [data-global-init="initRepoFileSearch"]) .input {
   width: 100%;
   height: var(--control-medium-size);
   font-size: var(--text-body-size-medium);
 }
 
-.repo-file-search-container .input::before {
+:is(.repo-file-search-container, [data-global-init="initRepoFileSearch"]) .input::before {
   content: "";
   position: absolute;
   top: 50%;
@@ -123,13 +123,13 @@
   pointer-events: none;
 }
 
-.repo-file-search-container .input > input {
+:is(.repo-file-search-container, [data-global-init="initRepoFileSearch"]) .input > input {
   height: var(--control-medium-size);
   padding: 0 var(--base-size-32) 0 var(--base-size-32);
   font-size: var(--text-body-size-medium);
 }
 
-.repo-file-search-container .input > kbd {
+:is(.repo-file-search-container, [data-global-init="initRepoFileSearch"]) .input > kbd {
   right: var(--base-size-8);
 }
 
@@ -147,7 +147,7 @@
     display: none;
   }
 
-  .repo-grid-filelist-sidebar .repo-file-search-container {
+  .repo-grid-filelist-sidebar :is(.repo-file-search-container, [data-global-init="initRepoFileSearch"]) {
     display: none;
   }
 }
@@ -163,7 +163,7 @@
     min-width: 0;
   }
 
-  .repo-view-content .repo-button-row-right > .repo-file-search-container {
+  .repo-view-content .repo-button-row-right > :is(.repo-file-search-container, [data-global-init="initRepoFileSearch"]) {
     flex: 1 1 0;
     min-width: 0;
   }

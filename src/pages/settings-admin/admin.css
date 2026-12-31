@@ -117,9 +117,9 @@
   vertical-align: middle;
 }
 
-/* the Subhead "Add webhook" menu: keyboard focus lands on the .ui.jump.dropdown wrapper (base_list.tmpl), whose
+/* the Subhead "Add webhook" menu: keyboard focus lands on the .dropdown wrapper (base_list.tmpl), whose
    radius is 0 — the focus ring follows the 6px button inside (Primer focusOutline) */
-:is(.settings, .admin, .page-content:where(:not(.dashboard, .repository))) .flex-container-main .ui.top.attached.header .ui.jump.dropdown {
+:is(.settings, .admin, .page-content:where(:not(.dashboard, .repository))) .flex-container-main .ui.top.attached.header .ui.right > .dropdown {
   border-radius: var(--borderRadius-medium);
 }
 

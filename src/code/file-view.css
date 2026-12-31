@@ -159,6 +159,11 @@
   order: 9;
 }
 
+/* 29.x: table of contents popup of a rendered file */
+.file-header .file-actions > span:has(> .btn-octicon) {
+  order: 10;
+}
+
 /* Permalink / History → invisible IconButtons (28px) with the link / history octicon (mask; until the icons folder
    ships the two masks, the served Octicon file is the fallback) */
 .file-header .file-actions > .ui.buttons > .button:is([href*="/src/commit/"], [href*="/commits/"]) {

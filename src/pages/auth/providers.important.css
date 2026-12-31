@@ -5,6 +5,6 @@
   gap: var(--base-size-8) !important;
 }
 
-.page-content.user:is(.signin, .signup, .link-account) #external-login-navigator .external-login-link {
+.page-content.user:is(.signin, .signup, .link-account) #external-login-navigator :is(.external-login-link, .signin-passkey) {
   gap: var(--base-size-8) !important;
 }

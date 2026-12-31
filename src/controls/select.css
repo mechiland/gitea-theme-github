@@ -178,9 +178,15 @@ select:disabled {
   cursor: not-allowed;
 }
 
-.native-select > select {
+.native-select > select,
+.ui.form .native-select > select {
   padding: 0 var(--base-size-32) 0 var(--control-medium-paddingInline-normal);
   border-color: var(--control-borderColor-rest);
+}
+
+/* 29.x puts one beside other fields (token expiry): as wide as its text, not 100% of a shrunk wrapper */
+.flex-text-block > .native-select > select {
+  width: auto;
 }
 
 .native-select::after {

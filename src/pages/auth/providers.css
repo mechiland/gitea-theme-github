@@ -27,7 +27,7 @@
   margin-left: var(--base-size-8);
 }
 
-.page-content.user:is(.signin, .signup, .link-account) #external-login-navigator .ui.button.external-login-link {
+.page-content.user:is(.signin, .signup, .link-account) #external-login-navigator .ui.button:is(.external-login-link, .signin-passkey) {
   width: 100%;
   height: var(--control-large-size);
   min-height: var(--control-large-size);
@@ -36,7 +36,7 @@
   justify-content: center;
 }
 
-.page-content.user:is(.signin, .signup, .link-account) #external-login-navigator .external-login-link > :is(.svg, img) {
+.page-content.user:is(.signin, .signup, .link-account) #external-login-navigator :is(.external-login-link, .signin-passkey) > :is(.svg, img) {
   width: var(--base-size-16);
   height: var(--base-size-16);
   min-width: var(--base-size-16);

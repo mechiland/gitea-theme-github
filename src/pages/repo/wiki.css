@@ -158,6 +158,17 @@ html:lang(en) .gh-wiki-clone::before {
   height: var(--control-small-size);
 }
 
+/* 29.x: .wiki-content-main is a box around the .markup */
+.wiki-content-main:not(.markup) {
+  border: 0;
+  background: transparent;
+}
+
+.wiki-content-main > .markup {
+  padding: 0;
+  font-size: var(--text-body-size-large);
+}
+
 /* title block */
 .wiki.view .dividing.header {
   margin: 0 0 var(--base-size-24);
@@ -224,9 +235,16 @@ html:lang(en) .gh-wiki-clone::before {
   margin: var(--base-size-4) 0 0;
 }
 
-.wiki.view .dividing.header .repo-button-row > .ui.small.button {
+/* 29.x: not .small, and the table of contents button is in a tooltip span */
+.wiki.view .dividing.header .repo-button-row .ui.button {
   height: var(--control-small-size);
   min-height: 0;
+  padding: 0 var(--control-small-paddingInline-normal);
+  font-size: var(--text-body-size-small);
+}
+
+.wiki.view .dividing.header .repo-button-row > span {
+  display: flex;
 }
 
 /* Gitea custom sidebar / footer pages: Box like github.com's custom-sidebar panels */

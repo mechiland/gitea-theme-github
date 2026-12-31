@@ -365,7 +365,7 @@ html:lang(en) .flex-container:has(> .flex-container-nav > .menu > .item.active:f
     width: calc(var(--base-size-128) + var(--base-size-40));
   }
 
-  .run-list-item-trailing > .run-list-item-right + .ui.dropdown.jump {
+  .run-list-item-trailing > .run-list-item-right + .ui.dropdown:is(.jump, .interact-bg) {
     margin-left: calc(var(--base-size-16) * -1);
   }
 }
@@ -407,19 +407,19 @@ a.run-list-ref:hover {
 
 /* kebab: 24x34 like github.com's timeline-comment-action, with Primer invisible IconButton states (FG-072: the
    accent-only hover read as a stray link) — muted icon, hover/open --button-invisible-bgColor-hover + default icon */
-.run-list-item-trailing > .ui.dropdown.jump {
+.run-list-item-trailing > .ui.dropdown:is(.jump, .interact-bg) {
   justify-content: center;
   border-radius: var(--borderRadius-medium);
   color: var(--button-invisible-iconColor-rest);
   transition: background-color var(--base-duration-100) var(--base-easing-linear);
 }
 
-.run-list-item-trailing > .ui.dropdown.jump:is(:hover, .active) {
+.run-list-item-trailing > .ui.dropdown:is(.jump, .interact-bg):is(:hover, .active) {
   background: var(--button-invisible-bgColor-hover);
   color: var(--button-invisible-iconColor-hover);
 }
 
-.run-list-item-trailing > .ui.dropdown.jump:active {
+.run-list-item-trailing > .ui.dropdown:is(.jump, .interact-bg):active {
   background: var(--button-invisible-bgColor-active);
 }
 
@@ -467,7 +467,7 @@ a.run-list-ref:hover {
     padding-right: var(--base-size-32);
   }
 
-  .run-list-item-trailing > .ui.dropdown.jump {
+  .run-list-item-trailing > .ui.dropdown:is(.jump, .interact-bg) {
     position: absolute;
     top: 50%;
     right: var(--base-size-16);

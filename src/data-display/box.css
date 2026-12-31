@@ -96,7 +96,7 @@
 .ui.attached.segment:has(+ .page.buttons),
 .ui.attached.segment:last-child,
 .ui.segment:has(+ .ui.segment:not(.attached)),
-.ui.attached.segment:has(+ .ui.modal) {
+.ui.attached.segment:has(+ :is(.ui.modal, .modal-dialog)) {
   border-bottom-left-radius: var(--borderRadius-medium);
   border-bottom-right-radius: var(--borderRadius-medium);
 }

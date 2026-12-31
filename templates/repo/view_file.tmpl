@@ -42,7 +42,7 @@
 				{{template "repo/file_info" .}}
 			{{end}}
 		</div>
-		{{if $gitea29}}<div class="file-header-right file-actions flex-text-block tw-flex-wrap">
+		{{/* gitea-theme-github: github-* themes keep the 28.x actions on 29.x (same links and JS hooks): src/code/file-view.css regroups them */}}{{if and $gitea29 (not (StringUtils.HasPrefix ctx.CurrentWebTheme.InternalName "github-"))}}<div class="file-header-right file-actions flex-text-block tw-flex-wrap">
 			{{/* this componment is also controlled by frontend plugin renders */}}
 			<div class="ui buttons file-view-toggle-buttons {{Iif .HasSourceRenderedToggle "" "tw-hidden"}}">
 				{{if .IsRepresentableAsText}}
@@ -152,7 +152,7 @@
 			{{end}}
 			{{if and .ReadmeInList .CanEditReadmeFile}}
 				<a class="btn-octicon" data-tooltip-content="{{ctx.Locale.Tr "repo.editor.edit_this_file"}}" href="{{.RepoLink}}/_edit/{{PathEscapeSegments .BranchName}}/{{PathEscapeSegments .FileTreePath}}">{{svg "octicon-pencil"}}</a>
-			{{end}}
+			{{end}}{{if $gitea29}}{{template "repo/toc_popup" dict "TocHeadingItems" .TocHeadingItems "ButtonClass" "btn-octicon"}}{{end}}
 		</div>{{end}}
 	</h4>
 

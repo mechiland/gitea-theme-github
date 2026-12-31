@@ -46,3 +46,9 @@ export function linksOf(html) {
   }
   return targets;
 }
+
+/** Texts and labels of a page that look like a locale key: Gitea shows the key when it has no translation. */
+export function localeKeysOf(html) {
+  const labels = [...html.matchAll(/\b(?:aria-label|data-tooltip-content|placeholder|title)="([^"]*)"/g)].map(([, label]) => label);
+  return new Set([...nativeMarkup(html), ...labels].filter(text => /^[a-z_]+(\.[a-z0-9_]+)+$/.test(text)));
+}
