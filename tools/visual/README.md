@@ -1,6 +1,7 @@
 # Visual regression tests
 
 Every pull request, push to `main` and release tag runs this suite on **Gitea 1.27.3, 28.2.0 and 28.4.0**.
+Gitea 29 is not in this list yet: the approved baseline has no templates for it.
 The build/package/release job requires all visual jobs to pass.
 
 The suite builds the approved commit in `baseline.json` and the candidate, installs their complete

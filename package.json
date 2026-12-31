@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.3.1",
   "type": "module",
-  "description": "GitHub (Primer) theme for Gitea 1.27.x and 28.x",
+  "description": "GitHub (Primer) theme for Gitea 1.27.x, 28.x and 29.x",
   "scripts": {
     "tokens": "node build/gen-tokens.mjs",
     "lint": "node build/lint.mjs",
