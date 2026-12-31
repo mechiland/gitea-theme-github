@@ -1,4 +1,4 @@
-{{$gitea1 := StringUtils.HasPrefix AppVer "1."}}{{/* gitea-theme-github: true on Gitea 1.27.x, false on 28.x; the $gitea1 branches keep each version's upstream markup */}}<div class="ui attached table segment commit-table">
+{{$gitea1 := StringUtils.HasPrefix AppVer "1."}}{{$gitea29 := StringUtils.HasPrefix AppVer "29."}}{{/* gitea-theme-github: 1.27.x, 29.x, neither on 28.x; the branches keep each version's upstream markup */}}<div class="ui attached table segment commit-table">
 	<table class="ui very basic table unstackable" id="commits-table">
 		<thead>
 			<tr>
@@ -30,24 +30,31 @@
 						{{template "repo/commit_sign_badge" dict "Commit" $gitCommit "CommitBaseLink" $commitBaseLink "CommitSignVerification" .Verification}}
 					</td>
 					<td class="message">
-						<span class="message-wrapper">
+						<span class="message-wrapper">{{$commitLink:= printf "%s/commit/%s" $commitRepoLink (PathEscape $commitID)}}{{/* gitea-theme-github: on a PR's Commits tab github.com opens the commit inside the PR (Prev / Next, custom/footer.tmpl) from the title too, not only from the SHA; github-* themes only. */}}{{if and $.PageIsPullCommits (StringUtils.HasPrefix ctx.CurrentWebTheme.InternalName "github-")}}{{$commitLink = printf "%s/%s" $commitBaseLink (PathEscape $commitID)}}{{end}}{{if $gitea29}}
+							{{$title := ctx.RenderUtils.CommitDisplayTitle $gitCommit.MessageUTF8}}
+							<span class="commit-summary {{if gt $gitCommit.ParentCount 1}} grey text{{end}}" title="{{$title}}">
+								{{if $.PageIsWiki}}
+									{{ctx.RenderUtils.RenderEmoji $title}}
+								{{else}}
+									{{ctx.RenderUtils.RenderCommitMessageLinkSubject $title $commitLink $.Repository}}
+								{{end}}
+							</span>{{else}}
 						{{if $.PageIsWiki}}
 							<span class="commit-summary {{if gt $gitCommit.ParentCount 1}} grey text{{end}}" title="{{$gitCommit.MessageTitle}}">
 								{{$gitCommit.MessageTitle | ctx.RenderUtils.RenderEmoji}}
 							</span>
 						{{else}}
-							{{$commitLink:= printf "%s/commit/%s" $commitRepoLink (PathEscape $commitID)}}{{/* gitea-theme-github: on a PR's Commits tab github.com opens the commit inside the PR (Prev / Next, custom/footer.tmpl) from the title too, not only from the SHA; github-* themes only. */}}{{if and $.PageIsPullCommits (StringUtils.HasPrefix ctx.CurrentWebTheme.InternalName "github-")}}{{$commitLink = printf "%s/%s" $commitBaseLink (PathEscape $commitID)}}{{end}}
 							<span class="commit-summary {{if gt $gitCommit.ParentCount 1}} grey text{{end}}" title="{{$gitCommit.MessageTitle}}">
 								{{ctx.RenderUtils.RenderCommitMessageLinkSubject $gitCommit.MessageUTF8 $commitLink $.Repository}}
 							</span>
-						{{end}}
+						{{end}}{{end}}
 						</span>
 						{{if $gitCommit.MessageBody}}
 						<button{{if not $gitea1}} type="button"{{end}} class="ui button ellipsis-button" aria-expanded="false" data-global-click="onRepoEllipsisButtonClick">...</button>
 						{{end}}
 						{{template "repo/commit_statuses" dict "Status" .Status "Statuses" .Statuses}}
 						{{if $gitCommit.MessageBody}}
-						<pre class="commit-body tw-hidden">{{ctx.RenderUtils.RenderCommitBody $gitCommit.MessageUTF8 $.Repository}}</pre>
+						<pre class="commit-body tw-hidden">{{if $gitea29}}{{ctx.RenderUtils.RenderCommitFoldedBody $gitCommit.MessageUTF8 $.Repository}}{{else}}{{ctx.RenderUtils.RenderCommitBody $gitCommit.MessageUTF8 $.Repository}}{{end}}</pre>
 						{{end}}
 						{{if $.CommitsTagsMap}}
 							{{range (index $.CommitsTagsMap $commitID)}}
