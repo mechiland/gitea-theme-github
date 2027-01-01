@@ -1,5 +1,5 @@
 import {expect} from 'playwright/test';
-import {compare, expectUnclipped, open, reactionPicker, state, test} from './support.mjs';
+import {compare, expectUnclipped, open, views, reactionPicker, state, test} from './support.mjs';
 
 const {repo} = state;
 
@@ -9,13 +9,13 @@ async function fits(page) {
 }
 
 function feature(name, route, exercise) {
-  test(name, async ({page, reference}, testInfo) => {
-    await Promise.all([[page, state.candidate], [reference, state.reference]].map(async ([p, server]) => {
+  test(name, async ({page, reference, native}, testInfo) => {
+    await Promise.all(views(page, reference, native).map(async ([p, server]) => {
       await open(p, server.url + route);
-      await exercise(p);
-      await fits(p);
+      await exercise(p, p === native);
+      if (p !== native) await fits(p);
     }));
-    await compare(page, reference, testInfo, 'feature.png');
+    await compare(page, reference, testInfo, 'feature.png', native);
   });
 }
 
@@ -25,8 +25,10 @@ feature('Dashboard overview', '/', async p => {
   await p.locator(`.dashboard-overview a[href="${repo}/pulls/2"]`).click({trial: true});
 });
 
-feature('Workflow pin', repo + '/actions', async p => {
+feature('Workflow pin', repo + '/actions', async (p, native) => {
   const pin = p.locator('.workflow-pin-button');
+  // Stock Gitea reveals the pin on hover. Both screenshots show the resting state.
+  if (native) await p.locator('.item:has(> .workflow-pin-button)').hover();
   await expect(pin).toBeVisible();
   await pin.click({trial: true});
 });
@@ -64,8 +66,16 @@ feature('Immutable release, digest and reactions', repo + '/releases', async p =
   await expectUnclipped(await reactionPicker(p, trigger));
 });
 
-feature('Review one commit', repo + '/pulls/2/commits', async p => {
-  await p.getByRole('link', {name: 'Update src/layout.ts'}).first().click();
+feature('Review one commit', repo + '/pulls/2/commits', async (p, native) => {
+  // In stock Gitea only the SHA opens the commit inside its PR.
+  const title = p.getByRole('link', {name: 'Update src/layout.ts'}).first();
+  if (native) {
+    // The native mobile table hides this column. Follow its own link to the same PR route.
+    const sha = p.locator('tr').filter({has: title}).locator('.sha a[href*="/pulls/2/commits/"]');
+    await p.goto(new URL(await sha.getAttribute('href'), p.url()).href);
+  } else {
+    await title.click();
+  }
   const bar = p.locator('[data-commit-single-index="2"]');
   await expect(bar).toHaveAttribute('data-commit-total-count', '3');
   await bar.locator('.js-previous-commit-link').click({trial: true});
@@ -93,10 +103,10 @@ feature('Merge queue', repo + '/queue/main', async p => {
 });
 
 for (const [name, path] of [['File', '/src/branch/main/guide.md'], ['Wiki', '/wiki/Design']]) {
-  feature(name + ' searchable outline', repo + path, async p => {
+  feature(name + ' searchable outline', repo + path, async (p, native) => {
     if (name === 'File') {
       await expect(p.locator('.file-codeowners')).toBeVisible();
-    } else {
+    } else if (!native) {
       // Verify the real clone target before normalizing the two instances' random ports.
       const clone = p.locator('.gh-wiki-clone-url');
       await expect(clone).toBeVisible();
@@ -252,10 +262,10 @@ feature('Rename security key', '/user/settings/security', async p => {
   await dialog.locator('button[type="submit"]').click({trial: true});
 });
 
-feature('Terraform module inputs and outputs', '/visual-owner/-/packages/terraform-module/theme%2Fvisual/1.0.0', async p => {
+feature('Terraform module inputs and outputs', '/visual-owner/-/packages/terraform-module/theme%2Fvisual/1.0.0', async (p, native) => {
   const tables = p.locator('.packages-content-left table.ui.table');
   await expect(tables).toHaveCount(2);
-  for (const table of await tables.all()) {
+  if (!native) for (const table of await tables.all()) {
     await expect(table.locator('th').first()).toHaveCSS('display', 'table-cell');
     await expect(table.locator('td').first()).toHaveCSS('display', 'table-cell');
   }

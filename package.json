@@ -13,6 +13,8 @@
     "shoot": "node tools/shoot/shoot.mjs",
     "smoke": "node tools/shoot/smoke.mjs",
     "test:visual": "node tools/visual/run.mjs",
+    "preview:build": "node tools/preview/build.mjs",
+    "preview:check": "node tools/preview/check.mjs",
     "package": "node build/package.mjs",
     "test": "node --test build/tests/*.test.mjs",
     "upstream": "node build/fetch-gitea.mjs",

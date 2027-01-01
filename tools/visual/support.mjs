@@ -3,18 +3,26 @@ import path from 'node:path';
 import {test as base, expect} from 'playwright/test';
 
 export const state = JSON.parse(fs.readFileSync(process.env.VISUAL_STATE, 'utf8'));
-export const test = base.extend({
-  reference: async ({browser}, use, testInfo) => {
+function fixture(server) {
+  return async ({browser}, use, testInfo) => {
+    if (!server) return use(null);
     const context = await browser.newContext({
-      storageState: state.reference.storageState,
+      storageState: server.storageState,
       viewport: testInfo.project.use.viewport,
       colorScheme: testInfo.project.use.colorScheme,
       locale: 'en-US', timezoneId: 'UTC', reducedMotion: 'reduce',
     });
-    await use(await context.newPage());
-    await context.close();
-  },
-});
+    try { await use(await context.newPage()); }
+    finally { await context.close(); }
+  };
+}
+export const test = base.extend({reference: fixture(state.reference), native: fixture(state.native)});
+
+export function views(page, reference, native) {
+  const pairs = [[page, state.candidate], [reference, state.reference]];
+  if (native) pairs.push([native, state.native]);
+  return pairs;
+}
 
 export async function open(page, url, now = new Date('2027-01-01T12:00:00Z')) {
   const pending = new Set();
@@ -32,7 +40,7 @@ export async function open(page, url, now = new Date('2027-01-01T12:00:00Z')) {
     ? route.continue() : route.abort());
   const response = await page.goto(url, {waitUntil: 'load'});
   expect(response.status()).toBe(200);
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'github-auto');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', origin === state.native?.url ? 'gitea-auto' : 'github-auto');
   // Wait for lazy Vue/CSS chunks too; the notification SharedWorker never finishes its request.
   await page.waitForFunction(() => window.config?.frontendInited);
   await expect.poll(() => pending.size === 0 && Date.now() - lastRequest >= 300, {timeout: 15_000}).toBe(true);
@@ -45,11 +53,22 @@ export async function open(page, url, now = new Date('2027-01-01T12:00:00Z')) {
   });
 }
 
-export async function compare(page, reference, testInfo, name) {
-  // The actionability probe moves the pointer; do not compare its emoji tooltip with an unhovered reference.
-  for (const p of [reference, page]) {
+// The public artifact contains only pairs of PNGs. Keep sessions, reports and traces separate.
+export async function preview(page, native, testInfo, githubPng, suffix = '') {
+  if (!native) return;
+  const key = testInfo.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + suffix;
+  const out = path.join(state.preview, testInfo.project.name);
+  fs.mkdirSync(out, {recursive: true});
+  fs.writeFileSync(path.join(out, key + '-github.png'), githubPng ?? await page.screenshot({animations: 'disabled', caret: 'hide'}));
+  await native.screenshot({path: path.join(out, key + '-native.png'), animations: 'disabled', caret: 'hide'});
+}
+
+export async function compare(page, reference, testInfo, name, native) {
+  // A trial click hovers the last emoji. Tippy marks its tooltip hidden while it is
+  // still fading, so wait for the tooltip to unmount on all three pages.
+  for (const p of [reference, page, native].filter(Boolean)) {
     await p.mouse.move(0, 0);
-    await expect(p.locator('.tippy-box[role="tooltip"][data-state="visible"]')).toHaveCount(0);
+    await expect(p.locator('.tippy-box[role="tooltip"]')).toHaveCount(0);
   }
   const expected = testInfo.snapshotPath(name);
   fs.mkdirSync(path.dirname(expected), {recursive: true});
@@ -58,8 +77,9 @@ export async function compare(page, reference, testInfo, name) {
   // after its state changes. On failure Playwright attaches the actual frame and diff.
   await expect(page).toHaveScreenshot(name);
   const actual = testInfo.outputPath(name);
-  await page.screenshot({path: actual, animations: 'disabled', caret: 'hide'});
+  const png = await page.screenshot({path: actual, animations: 'disabled', caret: 'hide'});
   await testInfo.attach(name, {path: actual, contentType: 'image/png'});
+  await preview(page, native, testInfo, png, name === 'select-reaction.png' ? '-reactions' : '');
 }
 
 export async function reactionPicker(page, trigger) {

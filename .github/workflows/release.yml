@@ -97,6 +97,56 @@ jobs:
           path: shots/compat/${{ matrix.version }}/
           if-no-files-found: warn
 
+  preview:
+    needs: visual
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: preview-*
+          path: shots/preview
+          merge-multiple: true
+      - run: npm run preview:build
+      - run: npx playwright install chromium --only-shell
+      - run: npm run preview:check
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist/preview
+
+  pages:
+    needs: [preview, build, compatibility]
+    if: github.repository == 'mechiland/gitea-theme-github' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Check that this is still the tip of main
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head" == "$GITHUB_SHA" ]]; then echo "current=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/deploy-pages@v5
+        id: deployment
+        if: steps.head.outputs.current == 'true'
+
   release:
     needs: [build, compatibility]
     if: startsWith(github.ref, 'refs/tags/v')

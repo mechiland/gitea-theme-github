@@ -3,6 +3,10 @@
 Every pull request, push to `main` and release tag runs this suite on **Gitea 1.27.3, 28.2.0, 28.4.0 and 29.0.0**.
 All four jobs must pass before CI builds the release candidate.
 
+Pull requests and pushes to `main` also capture a third, unmodified Gitea instance for the
+[interactive preview](../preview/README.md). Only the pinned GitHub theme is a regression reference.
+Stock screenshots are for the public comparison and never determine pixel tolerances.
+
 [`baseline.json`](baseline.json) pins v0.2.2 for Gitea 1.27.x and 28.x. Gitea 29.x uses
 [`874bacc`](https://github.com/mechiland/gitea-theme-github/commit/874bacc195da7684c371219f36980ac07aec17ae), which
 includes the Gitea 29 UI fixes reviewed after v0.4.0.

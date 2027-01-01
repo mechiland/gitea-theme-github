@@ -10,7 +10,7 @@ jobs:
   visual:
     name: Gitea ${{ matrix.gitea }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -18,6 +18,7 @@ jobs:
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       VISUAL_GITEA_VERSION: ${{ matrix.gitea }}
+      VISUAL_PREVIEW: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -35,6 +36,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Compare the candidate with the approved visual baseline
         run: npm run test:visual
+      - name: Upload the isolated preview pairs
+        if: env.VISUAL_PREVIEW == '1'
+        uses: actions/upload-artifact@v7
+        with:
+          name: preview-${{ matrix.gitea }}
+          path: shots/preview/
+          if-no-files-found: error
+          retention-days: 1
       - name: Upload screenshots, diffs, traces and Gitea logs
         if: always()
         uses: actions/upload-artifact@v7

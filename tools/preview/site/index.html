@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Compare the GitHub theme with stock Gitea using real desktop and mobile screenshots. Explore repository, issue and code review pages in light and dark modes.">
+  <title>GitHub theme for Gitea · Preview</title>
+  <link rel="stylesheet" href="./style.css?v=BUILD_ID">
+  <link rel="preload" href="./manifest.json?v=BUILD_ID" as="fetch" crossorigin>
+  <script type="module" src="./app.js?v=BUILD_ID"></script>
+</head>
+<body>
+  <svg aria-hidden="true" style="display:none"><!-- icons --></svg>
+  <header class="mast">
+    <div class="mast-inner">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true"><svg><use href="#i-columns"/></svg></span>GitHub theme for Gitea</a>
+      <a class="revision" id="revision"></a>
+      <nav>
+        <button id="language" aria-label="简体中文">中文</button>
+        <a class="source" href="https://github.com/mechiland/gitea-theme-github"><svg><use href="#i-repo"/></svg><span data-zh="源码">Source</span></a>
+        <a class="install" href="https://github.com/mechiland/gitea-theme-github#install"><svg><use href="#i-download"/></svg><span data-zh="安装主题">Install</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="layout">
+    <aside>
+      <div class="fields">
+        <label class="choice"><svg><use href="#i-versions"/></svg><select id="version" aria-label="Gitea version" data-label="Gitea 版本"></select><svg><use href="#i-chevron-down"/></svg></label>
+        <label class="choice mobile-scene"><svg><use href="#i-rows"/></svg><select id="scene" aria-label="Scene" data-label="选择场景"></select><svg><use href="#i-chevron-down"/></svg></label>
+        <label class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" aria-label="Find a scene" data-label="搜索场景" placeholder="Find a scene" autocomplete="off"><kbd>/</kbd></label>
+      </div>
+      <nav id="scenes" aria-label="Scenes" data-label="场景"></nav>
+      <p id="empty" hidden data-zh="没有匹配的场景">No matching scenes</p>
+    </aside>
+    <article>
+      <div class="heading">
+        <h1 id="title">Theme preview</h1>
+        <div class="actions">
+          <button id="previous" aria-label="Previous scene" data-label="上一个场景"><svg><use href="#i-chevron-left"/></svg></button>
+          <button id="next" aria-label="Next scene" data-label="下一个场景"><svg><use href="#i-chevron-right"/></svg></button>
+          <button id="share" aria-label="Copy link" data-label="复制链接"><svg><use href="#i-link"/></svg><span data-zh="复制链接">Copy link</span></button>
+        </div>
+      </div>
+      <div id="notice" role="status"></div>
+      <div class="toolbar">
+        <div class="tabs" role="group" aria-label="Preview" data-label="预览方式" data-key="view">
+          <button data-value="native"><span data-zh="原生">Native</span></button>
+          <button data-value="compare"><svg><use href="#i-columns"/></svg><span data-zh="对比">Compare</span></button>
+          <button data-value="github">GitHub</button>
+        </div>
+        <div class="tabs" role="group" aria-label="Viewport" data-label="屏幕尺寸" data-key="device">
+          <button data-value="desktop" aria-label="Desktop" data-label="桌面"><svg><use href="#i-device-desktop"/></svg><span data-zh="桌面">Desktop</span></button>
+          <button data-value="mobile" aria-label="Mobile" data-label="手机"><svg><use href="#i-device-mobile"/></svg><span data-zh="手机">Mobile</span></button>
+        </div>
+        <div class="tabs" role="group" aria-label="Color scheme" data-label="颜色模式" data-key="scheme">
+          <button data-value="light" aria-label="Light" data-label="浅色"><svg><use href="#i-sun"/></svg><span data-zh="浅色">Light</span></button>
+          <button data-value="dark" aria-label="Dark" data-label="深色"><svg><use href="#i-moon"/></svg><span data-zh="深色">Dark</span></button>
+        </div>
+        <button id="expand" aria-label="Expand preview" data-label="放大预览"><svg><use href="#i-screen-full"/></svg></button>
+      </div>
+      <div id="home">
+        <section id="viewer" aria-label="Theme comparison" data-label="主题对比">
+          <div class="legend">
+            <span class="stock" data-zh="Gitea 原生">Gitea default</span>
+            <span class="hint" data-zh="拖动分隔线对比">Drag the divider to compare</span>
+            <span class="themed" data-zh="GitHub 主题">GitHub theme</span>
+          </div>
+          <div class="canvas">
+            <div id="stage">
+              <div id="images"></div>
+              <div id="slider">
+                <div class="divider"><span><svg><use href="#i-chevron-left"/></svg><svg><use href="#i-chevron-right"/></svg></span></div>
+                <input type="range" id="split" min="0" max="100" value="50" aria-label="Gitea share of comparison" data-label="左右拖动对比主题">
+              </div>
+              <div id="loading" role="status"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="info">
+        <span id="dimensions"></span>
+        <span data-zh="查看原图">Full size</span>
+        <a id="native" target="_blank" rel="noopener"><span data-zh="原生">Native</span><svg><use href="#i-arrow-up-right"/></svg></a>
+        <a id="github" target="_blank" rel="noopener">GitHub<svg><use href="#i-arrow-up-right"/></svg></a>
+      </div>
+      <footer>
+        <div><span data-zh="基于同一组示例数据实拍">Captured with the same sample data</span> · <a id="commit"></a></div>
+        <div><a href="https://github.com/mechiland/gitea-theme-github/releases/latest" data-zh="下载最新版">Latest release</a> · <a href="./notice.txt" data-zh="版权说明">Credits</a></div>
+      </footer>
+    </article>
+  </main>
+  <dialog id="zoom"><div class="zoom-header"><strong></strong><button id="close" aria-label="Close preview" data-label="关闭预览"><svg><use href="#i-x"/></svg></button></div></dialog>
+  <noscript>Enable JavaScript to compare the themes.</noscript>
+</body>
+</html>

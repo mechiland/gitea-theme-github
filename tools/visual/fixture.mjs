@@ -55,7 +55,10 @@ export async function startGitea({version, label, packageDir, directory, servers
   const data = path.join(directory, label, 'data');
   const custom = path.join(data, 'gitea');
   fs.mkdirSync(path.join(custom, 'conf'), {recursive: true});
-  for (const folder of ['public', 'templates']) fs.cpSync(path.join(packageDir, folder), path.join(custom, folder), {recursive: true});
+  // The package replaces SVGs for every theme. A stock comparison must have no custom assets.
+  if (packageDir) {
+    for (const folder of ['public', 'templates']) fs.cpSync(path.join(packageDir, folder), path.join(custom, folder), {recursive: true});
+  }
   // Chromium accepts localhost as a WebAuthn relying party for the virtual security key.
   const url = `http://${gitea29 ? 'localhost' : '127.0.0.1'}:${await freePort()}`;
   fs.writeFileSync(path.join(custom, 'conf/app.ini'), `APP_NAME = Theme visual tests
@@ -83,8 +86,8 @@ ENABLED = false
 [actions]
 ENABLED = ${gitea29}
 [ui]
-THEMES = gitea-auto,github-auto,github-light,github-dark
-DEFAULT_THEME = github-auto
+THEMES = ${packageDir ? 'gitea-auto,github-auto,github-light,github-dark' : 'gitea-auto,gitea-light,gitea-dark'}
+DEFAULT_THEME = ${packageDir ? 'github-auto' : 'gitea-auto'}
 [other]
 SHOW_FOOTER_TEMPLATE_LOAD_TIME = false
 [log]
