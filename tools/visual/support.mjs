@@ -54,10 +54,12 @@ export async function compare(page, reference, testInfo, name) {
   const expected = testInfo.snapshotPath(name);
   fs.mkdirSync(path.dirname(expected), {recursive: true});
   await reference.screenshot({path: expected, animations: 'disabled', caret: 'hide'});
+  // Wait for the matching frame before saving a preview. A tooltip can still be fading
+  // after its state changes. On failure Playwright attaches the actual frame and diff.
+  await expect(page).toHaveScreenshot(name);
   const actual = testInfo.outputPath(name);
   await page.screenshot({path: actual, animations: 'disabled', caret: 'hide'});
   await testInfo.attach(name, {path: actual, contentType: 'image/png'});
-  await expect(page).toHaveScreenshot(name);
 }
 
 export async function reactionPicker(page, trigger) {
