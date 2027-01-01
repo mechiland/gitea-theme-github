@@ -185,16 +185,22 @@ async function seed({url, name, data, gitea29}) {
   flush();
 }
 
-async function seedModule(url, directory) {
+function buildModuleArchive(directory) {
   fs.mkdirSync(path.join(directory, 'modules/color'), {recursive: true});
   fs.writeFileSync(path.join(directory, 'main.tf'), 'variable "palette" {\n  type = string\n}\noutput "theme" {\n  value = var.palette\n}\n');
   fs.writeFileSync(path.join(directory, 'modules/color/main.tf'), 'variable "color" {\n  type = string\n}\n');
-  const archive = execFileSync('tar', ['-czf', '-', '-C', directory, 'main.tf', 'modules'], {
+  return execFileSync('tar', ['-czf', '-', '-C', directory, 'main.tf', 'modules'], {
     env: {...process.env, COPYFILE_DISABLE: '1'},
   });
+}
+
+// Gitea displays the compressed byte count. Repacking with different mtimes can change it.
+let moduleArchive;
+async function seedModule(url, directory) {
+  moduleArchive ??= buildModuleArchive(directory);
   const response = await fetch(`${url}/api/packages/-/terraform/modules/${OWNER}/theme/visual/1.0.0`, {
     method: 'PUT', headers: {authorization: `Basic ${Buffer.from(`${OWNER}:${PASSWORD}`).toString('base64')}`},
-    body: archive, signal: AbortSignal.timeout(20_000),
+    body: moduleArchive, signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error(`Terraform module upload failed: ${response.status}`);
 }
