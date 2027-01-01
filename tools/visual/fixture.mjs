@@ -51,11 +51,13 @@ async function freePort() {
 }
 
 export async function startGitea({version, label, packageDir, directory, servers}) {
+  const gitea29 = version.startsWith('29.');
   const data = path.join(directory, label, 'data');
   const custom = path.join(data, 'gitea');
   fs.mkdirSync(path.join(custom, 'conf'), {recursive: true});
   for (const folder of ['public', 'templates']) fs.cpSync(path.join(packageDir, folder), path.join(custom, folder), {recursive: true});
-  const url = `http://127.0.0.1:${await freePort()}`;
+  // Chromium accepts localhost as a WebAuthn relying party for the virtual security key.
+  const url = `http://${gitea29 ? 'localhost' : '127.0.0.1'}:${await freePort()}`;
   fs.writeFileSync(path.join(custom, 'conf/app.ini'), `APP_NAME = Theme visual tests
 RUN_MODE = prod
 [database]
@@ -67,7 +69,7 @@ DEFAULT_BRANCH = main
 [server]
 APP_DATA_PATH = /data/gitea
 ROOT_URL = ${url}/
-DISABLE_SSH = true
+DISABLE_SSH = ${!gitea29}
 OFFLINE_MODE = true
 [security]
 INSTALL_LOCK = true
@@ -79,7 +81,7 @@ ENABLED = false
 [cron]
 ENABLED = false
 [actions]
-ENABLED = false
+ENABLED = ${gitea29}
 [ui]
 THEMES = gitea-auto,github-auto,github-light,github-dark
 DEFAULT_THEME = github-auto
@@ -95,7 +97,7 @@ LEVEL = Warn
     '-e', `USER_UID=${process.getuid?.() || 1000}`, '-e', 'USER_GID=1000',
     '-p', `127.0.0.1:${new URL(url).port}:3000`,
     '--mount', `type=bind,src=${data},dst=/data`, `docker.gitea.com/gitea:${version}`);
-  const server = {name, url, data, label};
+  const server = {name, url, data, label, gitea29};
   servers.push(server); // Cleanup also runs when readiness or seeding fails.
   let ready = false;
   for (let attempt = 0; attempt < 120; attempt++) {
@@ -109,17 +111,24 @@ LEVEL = Warn
   docker('exec', '--user', 'git', name, 'gitea', 'admin', 'user', 'create',
     '--config', '/data/gitea/conf/app.ini', '--username', OWNER, '--password', PASSWORD,
     '--email', identity.email, '--admin', '--must-change-password=false');
+  if (gitea29) {
+    // The source filter is conditional. No OAuth sign-in or external provider request is made.
+    docker('exec', '--user', 'git', name, 'gitea', 'admin', 'auth', 'add-oauth',
+      '--config', '/data/gitea/conf/app.ini', '--name', 'visual-provider', '--provider', 'github',
+      '--key', 'fixture', '--secret', 'fixture');
+  }
   await seed(server);
   return server;
 }
 
-async function seed({url, name}) {
+async function seed({url, name, data, gitea29}) {
   const flush = () => docker('exec', '--user', 'git', name, 'gitea', 'manager', 'flush-queues', '--config', '/data/gitea/conf/app.ini', '--timeout', '10s');
   async function api(method, route, body, user = OWNER) {
+    const headers = {authorization: `Basic ${Buffer.from(`${user}:${PASSWORD}`).toString('base64')}`};
+    if (!(body instanceof FormData)) headers['content-type'] = 'application/json';
     const response = await fetch(`${url}/api/v1${route}`, {
-      method,
-      headers: {authorization: `Basic ${Buffer.from(`${user}:${PASSWORD}`).toString('base64')}`, 'content-type': 'application/json'},
-      body: body === undefined ? undefined : JSON.stringify(body),
+      method, headers,
+      body: body instanceof FormData ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(20_000),
     });
     if (!response.ok) throw new Error(`${method} ${route}: ${response.status} ${(await response.text()).slice(0, 400)}`);
@@ -132,11 +141,19 @@ async function seed({url, name}) {
   const readme = '# Theme playground\n\nA stable fixture for GitHub theme visual tests.\n\n## Components\n\n- Buttons, navigation and repository files\n- Issue comments and pull request reviews\n\n| Theme | Schemes |\n| --- | --- |\n| GitHub | Light and dark |\n\n> [!NOTE]\n> Review menus must remain visible outside their thread.\n';
   const repo = `/repos${REPO}`;
   const files = {'README.md': readme, 'src/colors.go': colors, 'src/layout.ts': layout, [ISSUE_FORM_PATH]: issueForm};
+  if (gitea29) {
+    // Eight headings enable the searchable outline. The workflow is manual only and has no runner.
+    files['guide.md'] = '# Design guide\n\n## Install\n\nCopy the files.\n\n## Configure\n\n### Colors\n\nChoose light mode.\n\n### Spacing\n\n## Review\n\n## Publish\n\n## Support\n';
+    files['.gitea/workflows/checks.yml'] = 'name: Theme checks\non: workflow_dispatch\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo check\n';
+    files['.gitea/CODEOWNERS'] = '*.md @visual-owner\n';
+  }
   await api('POST', `${repo}/contents`, {...commit, branch: 'main', message: 'Add visual fixtures', files: Object.entries(files).map(([file, content]) => ({operation: 'create', path: file, content: Buffer.from(content).toString('base64')}))});
   const label = await api('POST', `${repo}/labels`, {name: 'bug', color: 'd73a4a', description: 'Something is not working'});
   await api('POST', `${repo}/issues`, {title: 'Keep review menus fully visible', body: 'Comment menus should extend beyond the review thread.\n\n- [x] Desktop\n- [ ] Mobile\n\n```css\n.review-thread { overflow: visible; }\n```', labels: [label.id]});
   await api('POST', `${repo}/issues/1/comments`, {body: 'Please check light and dark themes, including the last menu item.'}, 'visual-reviewer');
-  for (const [file, content] of [['src/colors.go', colors.replace('"muted",', '"accent",\n\t\t"success",')], ['src/layout.ts', layout.replace('small: 4', 'small: 8')]]) {
+  const edits = [['src/colors.go', colors.replace('"muted",', '"accent",\n\t\t"success",')], ['src/layout.ts', layout.replace('small: 4', 'small: 8')]];
+  if (gitea29) edits.push(['guide.md', files['guide.md'].replace('light mode', 'light or dark mode')]);
+  for (const [file, content] of edits) {
     const previous = await api('GET', `${repo}/contents/${file}?ref=main`);
     await api('PUT', `${repo}/contents/${file}`, {...commit, branch: file.endsWith('.go') ? 'main' : 'review-menu', ...(file.endsWith('.go') ? {new_branch: 'review-menu'} : {}), sha: previous.sha, message: `Update ${file}`, content: Buffer.from(content).toString('base64')});
   }
@@ -147,7 +164,52 @@ async function seed({url, name}) {
     {path: 'src/colors.go', new_position: 6, body: 'Could we sort these colors alphabetically?'},
     {path: 'src/layout.ts', new_position: 2, body: 'Please keep the spacing scale consistent.'},
   ]}, 'visual-reviewer');
+  if (gitea29) {
+    await api('POST', `${repo}/pulls/2/reviews`, {event: 'COMMENT', comments: [
+      {path: 'src/colors.go', start_line: 5, start_side: 'RIGHT', line: 6, side: 'RIGHT', body: '```suggestion\n\t\t"primary",\n\t\t"secondary",\n```'},
+    ]}, 'visual-reviewer');
+    await api('PATCH', repo, {immutable_releases: true});
+    // Upload before publishing. Gitea locks the attachments on publication.
+    const release = await api('POST', `${repo}/releases`, {tag_name: 'v1.0.0', target_commitish: 'main', name: 'Theme preview', body: 'Try the new color palette.', draft: true});
+    const upload = new FormData();
+    upload.append('attachment', new Blob(['Theme preview']), 'theme.txt');
+    await api('POST', `${repo}/releases/${release.id}/assets`, upload);
+    await api('PATCH', `${repo}/releases/${release.id}`, {draft: false, make_latest: 'true'});
+    await api('POST', `${repo}/wiki/new`, {title: 'Design', content_base64: Buffer.from(files['guide.md']).toString('base64'), message: 'Add design guide'});
+    const project = await api('POST', `${repo}/projects`, {title: 'Design review', template_type: 'basic_kanban'});
+    await api('POST', `${repo}/projects/${project.id}/workflows`, {event: 'item_added_to_project', actions: {add_label_ids: [label.id]}});
+    await api('POST', '/admin/actions/runner-groups', {name: 'Theme checks'});
+    await api('POST', `${repo}/branch_protections`, {rule_name: 'main', require_merge_queue: true});
+    await seedModule(url, path.join(path.dirname(data), 'module'));
+  }
   flush();
+}
+
+async function seedModule(url, directory) {
+  fs.mkdirSync(path.join(directory, 'modules/color'), {recursive: true});
+  fs.writeFileSync(path.join(directory, 'main.tf'), 'variable "palette" {\n  type = string\n}\noutput "theme" {\n  value = var.palette\n}\n');
+  fs.writeFileSync(path.join(directory, 'modules/color/main.tf'), 'variable "color" {\n  type = string\n}\n');
+  const archive = execFileSync('tar', ['-czf', '-', '-C', directory, 'main.tf', 'modules'], {
+    env: {...process.env, COPYFILE_DISABLE: '1'},
+  });
+  const response = await fetch(`${url}/api/packages/-/terraform/modules/${OWNER}/theme/visual/1.0.0`, {
+    method: 'PUT', headers: {authorization: `Basic ${Buffer.from(`${OWNER}:${PASSWORD}`).toString('base64')}`},
+    body: archive, signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok) throw new Error(`Terraform module upload failed: ${response.status}`);
+}
+
+async function registerTestKey(page, url) {
+  const session = await page.context().newCDPSession(page);
+  await session.send('WebAuthn.enable');
+  await session.send('WebAuthn.addVirtualAuthenticator', {options: {
+    protocol: 'ctap2', transport: 'internal', hasResidentKey: true,
+    hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true,
+  }});
+  await page.goto(url + '/user/settings/security');
+  await page.fill('#nickname', 'Test device');
+  await page.click('#register-webauthn');
+  await page.locator('[data-modal="#rename-webauthn-nickname"]').waitFor();
 }
 
 export async function login(browser, server, directory, label) {
@@ -162,6 +224,7 @@ export async function login(browser, server, directory, label) {
       page.waitForURL((url) => !url.pathname.startsWith('/user/login')),
       page.locator('form.ui.form button.ui.primary.button').first().click(),
     ]);
+    if (server.gitea29) await registerTestKey(page, server.url);
     const storageState = path.join(directory, `${label}-session.json`);
     await context.storageState({path: storageState});
     return {url: server.url, storageState};

@@ -1,86 +1,24 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import {test as base, expect} from 'playwright/test';
+import {expect} from 'playwright/test';
 import {ISSUE_FORM_PATH} from './fixture.mjs';
+import {test, state, open, compare, expectUnclipped, reactionPicker} from './support.mjs';
 
-const state = JSON.parse(fs.readFileSync(process.env.VISUAL_STATE, 'utf8'));
-const test = base.extend({
-  reference: async ({browser}, use, testInfo) => {
-    const context = await browser.newContext({
-      storageState: state.reference.storageState,
-      viewport: testInfo.project.use.viewport,
-      colorScheme: testInfo.project.use.colorScheme,
-      locale: 'en-US', timezoneId: 'UTC', reducedMotion: 'reduce',
-    });
-    await use(await context.newPage());
-    await context.close();
-  },
-});
-
-async function open(page, url) {
-  const pending = new Set();
-  let lastRequest = Date.now();
-  const ignore = (request) => ['eventsource', 'websocket'].includes(request.resourceType()) || /\.sharedworker\.|\/user\/events/.test(request.url());
-  page.on('request', (request) => {
-    if (!ignore(request)) { pending.add(request); lastRequest = Date.now(); }
-  });
-  const done = (request) => { if (pending.delete(request)) lastRequest = Date.now(); };
-  page.on('requestfinished', done);
-  page.on('requestfailed', done);
-  await page.clock.setFixedTime(new Date('2027-01-01T12:00:00Z'));
-  const origin = new URL(url).origin;
-  await page.route('**/*', (route) => new URL(route.request().url()).origin === origin
-    ? route.continue() : route.abort());
-  const response = await page.goto(url, {waitUntil: 'load'});
-  expect(response.status()).toBe(200);
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'github-auto');
-  // Wait for lazy Vue/CSS chunks too; the notification SharedWorker never finishes its request.
-  await page.waitForFunction(() => window.config?.frontendInited);
-  await expect.poll(() => pending.size === 0 && Date.now() - lastRequest >= 300, {timeout: 15_000}).toBe(true);
-  await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => {
-    // Seeded issue timestamps are created by Gitea; normalize their visible relative-time elements.
-    for (const time of document.querySelectorAll('relative-time')) {
-      time.setAttribute('datetime', '2026-01-01T00:00:00Z');
-    }
-  });
-}
-
-async function compare(page, reference, testInfo, name) {
-  // The actionability probe moves the pointer; do not compare its emoji tooltip with an unhovered reference.
-  for (const p of [reference, page]) {
-    await p.mouse.move(0, 0);
-    await expect(p.locator('.tippy-box[data-state="visible"]')).toHaveCount(0);
-  }
-  const expected = testInfo.snapshotPath(name);
-  fs.mkdirSync(path.dirname(expected), {recursive: true});
-  await reference.screenshot({path: expected, animations: 'disabled', caret: 'hide'});
-  const actual = testInfo.outputPath(name);
-  await page.screenshot({path: actual, animations: 'disabled', caret: 'hide'});
-  await testInfo.attach(name, {path: actual, contentType: 'image/png'});
-  await expect(page).toHaveScreenshot(name);
+function menuTrigger(page, prefix, kind) {
+  // Gitea 29 dropped .context-dropdown but kept the comment header's kebab icon.
+  const selector = kind === 'context-dropdown' ? '.comment-header-right .ui.dropdown:has(.octicon-kebab-horizontal)' : '.select-reaction';
+  return page.locator(`${prefix} ${selector}`).first();
 }
 
 async function openMenu(page, prefix, kind) {
-  const trigger = page.locator(`${prefix} .${kind}`).first();
+  const trigger = menuTrigger(page, prefix, kind);
   await trigger.scrollIntoViewIfNeeded();
   await trigger.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 180));
   await trigger.click();
-  await expect(trigger.locator('> .menu')).toBeVisible();
+  const menu = await trigger.getAttribute('data-global-click') === 'onReactionPickerClick'
+    ? await reactionPicker(page, trigger) : trigger.locator('> .menu');
+  await expect(menu).toBeVisible();
   // Fomantic finishes its transition bookkeeping after the menu becomes visible.
   await page.waitForTimeout(300);
-  return trigger;
-}
-
-async function expectUnclipped(trigger) {
-  const items = trigger.locator('> .menu > .item');
-  expect(await items.count()).toBeGreaterThan(0);
-  const hits = await items.evaluateAll((elements) => elements.map((el) => {
-    const r = el.getBoundingClientRect();
-    return {text: el.textContent.trim(), clickable: el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))};
-  }));
-  expect(hits.filter((item) => !item.clickable), 'Every menu item must be painted above surrounding content').toEqual([]);
-  await items.last().click({trial: true});
+  return menu;
 }
 
 for (const [name, route] of [
@@ -134,18 +72,18 @@ for (const view of ['conversation', 'unified', 'split']) {
     await open(page, state.candidate.url + state.repo + suffix);
     for (const kind of ['context-dropdown', 'select-reaction']) {
       await openMenu(reference, prefix, kind);
-      const trigger = await openMenu(page, prefix, kind);
-      await expectUnclipped(trigger);
+      const menu = await openMenu(page, prefix, kind);
+      await expectUnclipped(menu);
       await compare(page, reference, testInfo, `${kind}.png`);
       for (const p of [reference, page]) await p.mouse.click(4, 180);
     }
     if (view === 'split' && testInfo.project.use.viewport.width === 390) {
-      const trigger = page.locator(`${prefix} .context-dropdown`).first();
+      const trigger = menuTrigger(page, prefix, 'context-dropdown');
       const scroller = page.locator('.code-diff-split').filter({has: page.locator('.comment-code-cloud')}).first();
       await scroller.evaluate((el) => { el.scrollLeft = 80; });
       expect(await scroller.evaluate((el) => el.scrollLeft)).toBe(80);
       await trigger.click();
-      await expectUnclipped(trigger);
+      await expectUnclipped(trigger.locator('> .menu'));
       await page.mouse.click(4, 180);
       await expect.poll(() => scroller.evaluate((el) => el.scrollLeft)).toBe(80);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

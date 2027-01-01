@@ -2,6 +2,14 @@
  * gh-important for pages/actions-packages-projects — only what Gitea sets with !important or inline style.
  */
 
+/* Gitea 29 Terraform input and output tables. Undo modules/table.css's display:block on each
+   table part so the column headers still describe their values. Leave visibility to Gitea. */
+@media (max-width: 767.98px) {
+  .packages-content-left > .ui.attached.segment > table.ui.table:not(.unstackable) :is(thead, tbody, tr, th, td):not(.tw-hidden, [hidden]) {
+    display: revert !important;
+  }
+}
+
 /* project board: Gitea centres the columns with `margin-left/right: auto !important` on the first/last column;
    github.com's board is left aligned (columns start at the 16px board padding). */
 .project-column:first-child {

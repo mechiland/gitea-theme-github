@@ -19,6 +19,25 @@
  *   the header rules); `.run-list` and `.filter.menu` exist on the runs list page only (runs_list.tmpl, list.tmpl).
  */
 
+/* 29.x: the workflow pin is a separate action, also reachable without hover. */
+.item > .workflow-pin-button {
+  visibility: visible;
+  flex: none;
+  margin: calc(-1 * var(--control-medium-paddingBlock)) calc(-1 * var(--base-size-8)) calc(-1 * var(--control-medium-paddingBlock)) auto;
+  padding: var(--base-size-8);
+  border-radius: var(--borderRadius-medium);
+  color: var(--fgColor-muted);
+}
+
+.item > .workflow-pin-button:is(:hover, :focus-visible) {
+  color: var(--fgColor-default);
+  background: var(--control-transparent-bgColor-hover);
+}
+
+.item > .workflow-pin-button.pinned {
+  color: var(--fgColor-accent);
+}
+
 /* ---------- page layout (FG-027) ----------
    github.com /actions is a full-bleed Primer PageLayout (paneWidth wide, divider, no column gap), measured at 1440:
    pane x=0 w=336 (256 md / 320 lg / 336 xl), padding 16px, 1px --borderColor-default on its right, directly under

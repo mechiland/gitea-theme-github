@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Make workflow pins, project automation and mobile repository creation and migration easier to find. Improve multi-line review suggestions, rendered diffs, reactions and searchable outlines on Gitea 29.
+- Keep device authorization, access token permissions, admin filters and Terraform module tables usable on narrow screens.
+- Keep the entire comment menu clickable above neighboring suggestions in mobile split diffs.
+- Add Gitea 29.0.0 to visual CI with its own reference commit and feature checks. Keep the approved reference for Gitea 1.27.x and 28.x.
+
 ## 0.4.0 - 2027-01-01
 
 One package now supports Gitea 1.27.x, 28.x and 29.x. Thanks to [@indigo423](https://github.com/indigo423) for the Gitea 29 support and expanded compatibility checks in [#13](https://github.com/mechiland/gitea-theme-github/pull/13).

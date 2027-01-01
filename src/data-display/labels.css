@@ -314,10 +314,37 @@ a.ui.green.sha.label:hover {
   font-size: var(--text-body-size-small);
 }
 
-.bottom-reactions .reaction-count {
+.bottom-reactions .reaction-count,
+.bottom-reactions [data-reaction-content] > .reaction + span {
   margin-left: 2px;
   padding: 0 var(--base-size-4);
   font-size: var(--text-body-size-small);
+}
+
+/* 29.x shares the picker between comments and releases and marks selection with data-has-reacted. */
+.bottom-reactions button.select-reaction {
+  width: var(--control-small-size);
+  height: var(--control-small-size);
+  border-color: var(--borderColor-default);
+  border-radius: var(--borderRadius-full);
+  color: var(--fgColor-muted);
+  background: var(--bgColor-default);
+}
+
+.bottom-reactions button.select-reaction:is(:hover, [aria-expanded="true"]) {
+  color: var(--fgColor-accent);
+  background: var(--control-transparent-bgColor-hover);
+}
+
+.bottom-reactions .ui.label[data-has-reacted="true"] {
+  color: var(--reactionButton-selected-fgColor-rest);
+  background: var(--reactionButton-selected-bgColor-rest);
+  border-color: var(--borderColor-accent-emphasis);
+}
+
+.bottom-reactions .ui.label[data-has-reacted="true"]:hover {
+  color: var(--reactionButton-selected-fgColor-hover);
+  background: var(--reactionButton-selected-bgColor-hover);
 }
 
 /* icons D-5: signed-but-unverified commit badge shows GitHub's `unverified` glyph */

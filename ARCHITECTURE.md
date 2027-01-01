@@ -109,7 +109,8 @@ Consequences every builder must know:
 - Rule 4 (`display`/`visibility` forbidden in `*.important.css`) has an exact-selector allow-list in `build/lint.mjs`
   (`IMPORTANT_DISPLAY_ALLOW`, request CODE-L1-1): `.blame .lines-commit .blame-time.not-mobile` and
   `.repository .diff-detail-box .diff-detail-stats` — elements Gitea hides on mobile with its own `display:none !important`
-  that github.com shows; neither can carry `tw-hidden`.
+  that github.com shows. Neither can carry `tw-hidden`. A separate exact selector for 29.x Terraform module
+  tables permits only `display: revert` to restore native table layout on phones, excluding hidden elements.
 
 Useful Primer tokens (all available as `var(--…)`): `--fgColor-{default,muted,accent,success,danger,attention,severe,done,onEmphasis,disabled}`,
 `--bgColor-{default,muted,inset,emphasis,accent-muted,accent-emphasis,success-*,danger-*,…}`,

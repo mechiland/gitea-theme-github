@@ -39,6 +39,15 @@
 							{{end}}
 						{{end}}
 						<a class="item{{if .PageIsExplore}} active{{end}}" href="{{AppSubUrl}}/explore/repos">{{svg "octicon-telescope"}}<span>{{ctx.Locale.Tr "explore_title"}}</span></a>
+						{{/* The desktop Create menu collapses on phones. Keep its actions in the drawer. */}}
+						<div class="gh-drawer-divider only-mobile" role="separator"></div>
+						<a class="item only-mobile" href="{{AppSubUrl}}/repo/create">{{svg "octicon-plus"}}<span>{{ctx.Locale.Tr "new_repo"}}</span></a>
+						{{if not .DisableMigrations}}
+							<a class="item only-mobile" href="{{AppSubUrl}}/repo/migrate">{{svg "octicon-repo-push"}}<span>{{ctx.Locale.Tr "new_migrate"}}</span></a>
+						{{end}}
+						{{if .SignedUser.CanCreateOrganization}}
+							<a class="item only-mobile" href="{{AppSubUrl}}/org/create">{{svg "octicon-organization"}}<span>{{ctx.Locale.Tr "new_org"}}</span></a>
+						{{end}}
 					{{else if .IsLandingPageOrganizations}}
 						<a class="item{{if .PageIsExplore}} active{{end}}" href="{{AppSubUrl}}/explore/organizations">{{svg "octicon-telescope"}}<span>{{ctx.Locale.Tr "explore_title"}}</span></a>
 					{{else}}

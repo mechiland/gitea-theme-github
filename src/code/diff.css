@@ -212,6 +212,55 @@
   cursor: pointer;
 }
 
+/* 29.x document diffs fold unchanged sections behind a single icon. Match the hunk expanders. */
+.markup.rich-diff > .rich-diff-expander {
+  min-height: var(--control-small-size);
+  align-items: center;
+  background: var(--bgColor-accent-muted);
+  color: var(--fgColor-muted);
+  border-radius: var(--borderRadius-medium);
+}
+
+.markup.rich-diff > .rich-diff-expander:is(:hover, :focus-visible) {
+  background: var(--bgColor-accent-emphasis);
+  color: var(--fgColor-onEmphasis);
+}
+
+/* Suggested changes use flex rows instead of the file diff's table. Only the code scrolls. */
+.code-suggestion {
+  border-color: var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+  background: var(--bgColor-default);
+}
+
+.code-suggestion > .code-diff {
+  overflow-x: auto;
+}
+
+.code-suggestion-row {
+  min-width: max-content;
+}
+
+.code-suggestion-row .lines-num {
+  cursor: default;
+}
+
+.code-suggestion-heading,
+.code-suggestion-footer {
+  padding: var(--base-size-8) var(--base-size-12);
+  background: var(--bgColor-muted);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}
+
+.code-suggestion-heading {
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.code-suggestion-actions {
+  gap: var(--base-size-8);
+}
+
 /* number hover and code text colour: shared --fgColor-default rule in file-list.css */
 
 /* Gitea's <colgroup> (50 | 50 | 10 escape | 10 marker | code) → github.com 44px number columns; the marker
@@ -390,6 +439,12 @@
 
   .code-diff-split tr.add-comment:not(:has(> .add-comment-left .conversation-holder)) > .add-comment-right > .conversation-holder {
     margin-left: -100%;
+  }
+
+  /* In 29.x a multi-line suggestion can share a row with another thread. Each full-width
+     thread creates a stacking context above the code. Raise the one with the open menu. */
+  .code-diff-split tr.add-comment > td > .conversation-holder:has(.comment-code-cloud .ui.dropdown.active) {
+    z-index: var(--zIndex-dropdown);
   }
 
   .code-diff .conversation-holder .comment-code-cloud {
