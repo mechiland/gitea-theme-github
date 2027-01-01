@@ -46,6 +46,36 @@ a.ui.card:hover {
   background: var(--bgColor-default);
 }
 
+/* 29.x repo/migrate: the service cards are buttons (28.x: a.ui.card); a card's height and look, not a button's */
+.migrate-entry.ui.button {
+  height: auto;
+  padding: 0;
+  gap: 0;
+  background: var(--bgColor-default);
+  box-shadow: none;
+  font-weight: var(--base-text-weight-normal);
+  white-space: normal;
+}
+
+.migrate-entry.ui.button > .svg {
+  color: inherit;
+}
+
+.migrate-entry.ui.button > .svg.gitea-git {
+  color: var(--color-git);
+}
+
+.migrate-entry-content {
+  padding: var(--base-size-16);
+  border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
+}
+
+.migrate-entry-title {
+  font-size: var(--text-body-size-large);
+  font-weight: var(--base-text-weight-semibold);
+  line-height: var(--text-body-lineHeight-large);
+}
+
 .ui.divided.list > .item {
   border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
 }

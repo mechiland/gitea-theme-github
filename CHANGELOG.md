@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Keep the timeline line from showing through the "Sign in to join this conversation" and archived-repository notices on issues and pull requests.
+
+### Compatibility
+
+- Support Gitea 29.x in the same package, verified on 29.0.0 next to 1.27.3 and 28.0.0–28.4.0. The runtime template `repo/toc_popup.tmpl` is new.
+- Compare the native theme's markup and the GitHub themes' links with Gitea's own pages on every supported version.
+
 ## 0.3.1 - 2026-12-01
 
 ### Fixes

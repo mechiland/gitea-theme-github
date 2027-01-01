@@ -1,4 +1,4 @@
-# GitHub theme for Gitea 1.27.x and 28.x — Architecture
+# GitHub theme for Gitea 1.27.x, 28.x and 29.x — Architecture
 
 Goal: a self-hosted Gitea 1.27.3 that a daily github.com user needs a second look to tell apart from github.com,
 in light and dark. Every color, size, radius, shadow, type and motion value comes from **Primer Primitives**, every
@@ -30,7 +30,7 @@ Environment facts: `docs/CONTEXT.md`. Gitea source research (with file:line cita
 | `@primer/primitives` | **11.10.0** | all tokens (`build/gen-tokens.mjs` → `src/tokens/generated/`) |
 | `@primer/octicons`   | **19.38.0** | icon source (Gitea 1.27.3 bundles 19.28.1) |
 | `@primer/css`        | **22.3.2**  | reference only for component specs (not shipped) |
-| Gitea                | **1.27.3**, **28.0.0**, **28.1.0**, **28.2.0**, **28.3.0** | CI/source matrix: `build/gitea-versions.json`; one package (§7 "Two Gitea series") |
+| Gitea                | **1.27.3**, **28.0.0**, **28.1.0**, **28.2.0**, **28.3.0**, **28.4.0**, **29.0.0** | CI/source matrix: `build/gitea-versions.json`; one package (§7 "Three Gitea series") |
 
 Dependency versions are pinned in `package.json` and `package-lock.json`.
 
@@ -180,20 +180,21 @@ keep the non-GitHub output byte-identical.
 | Template | Reason | Scope |
 |---|---|---|
 | `templates/base/head_style.tmpl` | Cascade layering (§3) and cache-busting `?github_revision=`. | `github-*` themes only |
-| `templates/base/head_impersonate_banner.tmpl` | Gitea 28.1.0's template, included so the navbar's template reference also resolves on 1.27. | Upstream markup |
+| `templates/base/head_impersonate_banner.tmpl` | Gitea's own template (28 and 29), included so the navbar's template reference also resolves on 1.27. | Upstream markup |
 | `templates/custom/footer.tmpl` | Adds a Primer Dialog close button to Fomantic modals through Gitea's extension hook; uses a small inline script with a CSP nonce. | `github-*` themes only |
 | `templates/user/settings/layout_head.tmpl` | Settings page header needs the signed-in user's name, avatar and profile link; styled by `src/pages/settings-admin/header.css`. | `github-*` settings pages |
 | `templates/base/head_navbar.tmpl` + `templates/custom/gh_head_navbar.tmpl` | AppHeader and auth header need context crumbs, search and existing Gitea links rearranged across containers. Preserve Gitea's JS hooks; use native `<details>` for the drawer. | `github-*` themes only |
 | `templates/repo/commits_list.tmpl` | Groups commits by day with template state and a `tr.gh-commit-day` row. | `github-*` themes, excluding wiki revisions |
 | `templates/repo/view_file.tmpl` + `templates/repo/blame.tmpl` | Preview / Code / Blame segments require markup and existing Gitea links. | `github-*` themes only |
 | `templates/repo/wiki/view.tmpl` | Static Pages sidebar and clone input need page data and structure unavailable to CSS. | `github-*` themes only |
+| `templates/repo/toc_popup.tmpl` | Gitea 29.0.0's template, included so the file and wiki views' reference also resolves on 1.27 and 28. | Upstream markup |
 | `templates/repo/issue/list.tmpl` | Issue list NavList uses existing Gitea filters, Milestones and Labels links. | `github-*` issue lists; PR lists keep their own layout |
 | `templates/repo/view_list.tmpl` | Places the existing commit-history link at the right of the latest-commit row. | The added link is hidden for other themes |
 
 Install these files into `CUSTOM_PATH/templates/` and reload templates as described in README.md's upgrade instructions.
 `npm run deploy` checks for template drift but does not install template overrides.
 
-**Two Gitea series (1.27.x and 28.x, one package).** Each template that differs between 1.27.3 and 28.1.0 starts with
+**Three Gitea series (1.27.x, 28.x and 29.x, one package).** Each template that differs between 1.27.3 and 28.1.0 starts with
 `{{$gitea1 := StringUtils.HasPrefix AppVer "1."}}` (no output) and branches only where upstream differs, so a non-github
 theme gets each version's upstream bytes (checked: anonymous HTML of all routes with vs. without the templates, both
 versions, differs only by the documented `hidden` "N Commits" link). The native navbar also preserves the old avatar markup on 28.0/28.1 and the flex markup introduced in 28.2;
@@ -216,11 +217,24 @@ tokens (Box rows, Blankslate), "Mark this page as read". Verified 2026-10-12 on 
 `diff-line-truncated` label (lines over 5000 characters) and a bot account's label (both plain Primer Labels).
 When 1.27 support ends, delete the `$gitea1` branches and the 1.27 selectors.
 
+29.x works the same way: `{{$gitea29 := StringUtils.HasPrefix AppVer "29."}}` in the templates, "29.x" comments in the CSS.
+- `tools/compat/check.mjs` compares the native theme's markup on every page with and without the overrides, and checks
+  that a GitHub theme loses no link of the native page. A new Gitea series starts with these two lists.
+- `repo/toc_popup` and the wiki's `.WikiPages` / `.CurrentWikiPage` exist only in 29.
+- GitHub themes keep the 28 file-action markup on 29, plus 29's table of contents button. It has the same links and hooks.
+- 29's `base/head_navbar_icons` contains the stopwatch popup, so the AppHeader does not render its own there.
+- Dialogs are `dialog.modal-dialog` in `.modal-backdrop`, without Fomantic. `custom/footer.tmpl` appends the close button
+  as the last child, because a dialog focuses its first control.
+- 29 dropped the `jump` class of dropdowns, `new-repo-form` and the page classes of "Forgot password".
+  `custom/footer.tmpl` puts the last ones back.
+- A pull request's single-commit view has 29's own commit bar. 29 no longer sets `IsShowingOnlySingleCommit`, so the box
+  of `custom/footer.tmpl` is for 1.27 and 28.
+
 Pitfall: `X > :is(A > B)` does not mean "B under A under X" — the `:is()` element must match X's child AND have an
 A parent, so it silently matches nothing. List whole paths instead (`:has(> … > A > B, > … > C)`).
 
 Prefer Gitea's existing locale keys and links. Avoid adding a template override solely to change wording or
-reproduce a GitHub control for which Gitea has no equivalent feature. Re-check overrides against both supported
+reproduce a GitHub control for which Gitea has no equivalent feature. Re-check overrides against all supported
 Gitea versions when upstream templates change.
 
 ## 8. Gitea-only features
@@ -275,7 +289,7 @@ column colors, repo units, federation, wiki clone box, etc.) get the **closest P
 ## 10. Budget
 
 - ≤ 340 KB per theme file minified (defined by `BUDGET_BYTES` in `build/folders.mjs`; build fails otherwise).
-  This accommodates Gitea 1.27 and 28 in one self-contained theme. Run `npm run build` for current per-theme and
+  This accommodates Gitea 1.27, 28 and 29 in one self-contained theme. Run `npm run build` for current per-theme and
   per-folder sizes in `dist/build-report.json`; that generated report is ignored by Git.
 - No added JavaScript, with one listed exception: the Dialog close button (`templates/custom/footer.tmpl`, §7) —
   a clickable control cannot be created with CSS. ~0.7 KB inline, github-* themes only, no network request.

@@ -278,7 +278,7 @@
   mask-image: url("../img/svg/octicon-apps.svg");
 }
 
-.flex-container-nav [href$="/keys"]::before {
+.flex-container-nav :is([href$="/keys"], [href$="/settings/managed_ssh_key"])::before {
   mask-image: url("../img/svg/octicon-key.svg");
 }
 
@@ -302,7 +302,7 @@
   mask-image: url("../img/svg/octicon-globe.svg");
 }
 
-.flex-container-nav :is([href$="/collaboration"], details:has([href$="/admin/users"]) > summary)::before {
+.flex-container-nav :is([href$="/collaboration"], details:has([href$="/admin/users"], [href$="/settings/collaboration"]) > summary)::before {
   mask-image: url("../img/svg/octicon-people.svg");
 }
 

@@ -10,6 +10,7 @@ import {execFileSync} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {launchBrowser} from '../shoot/lib/browser.mjs';
 import {GITEA_VERSIONS} from '../../build/gitea-versions.mjs';
+import {firstDifference, linksOf, localeKeysOf, nativeMarkup} from './markup.mjs';
 
 const option = name => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const version = option('version');
@@ -31,6 +32,12 @@ await new Promise((resolve, reject) => listener.once('error', reject).listen(0, 
 const port = listener.address().port;
 await new Promise(resolve => listener.close(resolve));
 const base = `http://127.0.0.1:${port}`;
+
+// Links the GitHub themes leave out on purpose: page, link.
+const LEFT_OUT = [
+  // The title opens the commit inside the pull request, as on github.com (repo/commits_list.tmpl).
+  [/\/pulls\/\d+\/commits$/, /\/commit\/[0-9a-f]+$/],
+];
 
 async function api(method, route, body, user = admin) {
   const response = await fetch(`${base}/api/v1${route}`, {method,
@@ -128,7 +135,10 @@ LEVEL = Warn
   let commit;
   for (const file of ['feature-one.txt', 'feature-two.txt']) commit = await api('POST', `${repoApi}/contents/${file}`, {branch: 'feature', content: Buffer.from(file).toString('base64'), message: `Add ${file}`});
   const pr = await api('POST', `${repoApi}/pulls`, {head: 'feature', base: 'main', title: 'Compatibility pull', body: readme});
-  await api('POST', `${repoApi}/wiki/new`, {title: 'Home', content_base64: Buffer.from(readme).toString('base64')});
+  for (const title of ['Home', 'Second page', '_Sidebar']) await api('POST', `${repoApi}/wiki/new`, {title, content_base64: Buffer.from(readme).toString('base64')});
+  const pixel = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  await api('POST', `${repoApi}/contents/pixel.png`, {content: pixel, message: 'Add pixel.png'});
+  await api('POST', '/user/repos', {name: 'empty'});
   browser = await launchBrowser();
   const nativeBefore = await forcedNavbar('gitea-auto');
   const ctx = await browser.newContext({locale: 'en-US', permissions: ['clipboard-read', 'clipboard-write']});
@@ -148,6 +158,20 @@ LEVEL = Warn
     nativePasteMarkers.set(route, await codeTable.getAttribute(pasteMarker));
   }
 
+  const routes = ['/', '/issues', '/pulls', '/repo/create', '/repo/migrate', '/user/settings', '/user/settings/appearance', '/user/settings/keys', `/${repo}`, `/${repo}/src/branch/main/src`,
+    sourceRoute, `/${repo}/src/branch/main/GUIDE.md`, blameRoute, `/${repo}/commits/branch/main`,
+    `/${repo}/issues`, issueRoute, `/${repo}/pulls/${pr.number}`, `/${repo}/pulls/${pr.number}/commits`,
+    `/${repo}/pulls/${pr.number}/commits/${commit.commit.sha}?style=unified`, `/${repo}/pulls/${pr.number}/files?style=unified`, `/${repo}/pulls/${pr.number}/files?style=split`, `/${repo}/wiki/Home`, `/${repo}/wiki/?action=_pages`, `/${repo}/settings`,
+    `/${repo}/src/branch/main/pixel.png`, `/${repo}/issues?q=nothing-matches`, `/${admin}/empty`, `/${admin}/empty/wiki`];
+  if (!version.startsWith('1.')) routes.push('/user/settings/audit_logs', '/-/admin/monitor/audit_logs', `/${repo}/actions/job_queue`);
+  const served = async route => {
+    const response = await ctx.request.get(base + route);
+    assert.equal(response.status(), 200, route);
+    return response.text();
+  };
+  const nativePages = new Map();
+  for (const route of routes) nativePages.set(route, await served(route));
+
   // The image chowns /data to git at startup; the host runner no longer owns this directory on Linux.
   docker('exec', '-u', 'git', container, 'mv', '/data/gitea/templates-package', '/data/gitea/templates');
   docker('exec', '-u', 'git', container, 'gitea', 'manager', 'reload-templates', '--config', '/data/gitea/conf/app.ini');
@@ -156,11 +180,29 @@ LEVEL = Warn
   lastPage = page;
   check('native navbar preserved; GitHub forced-password layout at 1440 and 390px');
 
-  const routes = ['/', '/user/settings', '/user/settings/appearance', '/user/settings/keys', `/${repo}`, `/${repo}/src/branch/main/src`,
-    sourceRoute, `/${repo}/src/branch/main/GUIDE.md`, blameRoute, `/${repo}/commits/branch/main`,
-    `/${repo}/issues`, issueRoute, `/${repo}/pulls/${pr.number}`, `/${repo}/pulls/${pr.number}/commits`,
-    `/${repo}/pulls/${pr.number}/commits/${commit.commit.sha}`, `/${repo}/pulls/${pr.number}/files?style=unified`, `/${repo}/pulls/${pr.number}/files?style=split`, `/${repo}/wiki/Home`, `/${repo}/settings`];
-  if (!version.startsWith('1.')) routes.push('/user/settings/audit_logs', '/-/admin/monitor/audit_logs', `/${repo}/actions/job_queue`);
+  const faults = [];
+  for (const theme of ['gitea-auto', 'github-auto']) {
+    await api('PATCH', '/user/settings', {theme});
+    for (const [route, native] of nativePages) {
+      const response = await ctx.request.get(base + route);
+      const html = await response.text();
+      if (response.status() !== 200) {
+        faults.push(`${theme} ${route}: status ${response.status()}`);
+      } else if (theme === 'gitea-auto') {
+        const difference = firstDifference(nativeMarkup(native), nativeMarkup(html));
+        if (difference) faults.push(`${theme} ${route}: ${difference}`);
+      } else {
+        const links = linksOf(html);
+        const lost = [...linksOf(native)].filter(link => !links.has(link) && !LEFT_OUT.some(([page, target]) => page.test(route) && target.test(link)));
+        const known = localeKeysOf(native), untranslated = [...localeKeysOf(html)].filter(key => !known.has(key));
+        if (untranslated.length) faults.push(`${theme} ${route}: untranslated ${untranslated.join(' ')}`);
+        if (lost.length) faults.push(`${theme} ${route}: lost ${lost.join(' ')}`);
+      }
+    }
+  }
+  assert.equal(faults.length, 0, `faults against the native pages:\n${faults.join('\n')}`);
+  check('signed in, on the seeded pages: native themes get the upstream markup, GitHub themes keep every link target', {pages: routes.length});
+
   for (const theme of ['github-auto', 'gitea-auto']) {
     await api('PATCH', '/user/settings', {theme});
     for (const [route, nativeMarker] of nativePasteMarkers) {

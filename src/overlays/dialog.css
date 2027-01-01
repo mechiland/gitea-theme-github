@@ -1,5 +1,6 @@
 /*
- * Dialog — Gitea `.ui.modal` (Fomantic modal JS, CSS modules/modal.css) inside `.ui.dimmer.modals`.
+ * Dialog — Gitea `.ui.modal` (Fomantic modal JS, CSS modules/modal.css) inside `.ui.dimmer.modals`;
+ * 29.x `dialog.modal-dialog` (modules/modal.ts) inside `.modal-backdrop`.
  * Spec: Primer React Dialog, CSS read from github.com 2026-09-30 (prc-Dialog-*):
  *   backdrop --overlay-backdrop-bgColor; dialog --overlay-bgColor, radius --borderRadius-large,
  *   --shadow-floating-small, max 100vw/100vh − 64px;
@@ -7,18 +8,21 @@
  *   close = 32px invisible IconButton in the header's top-right corner;
  *   body padding 16px; footer padding 16px, buttons right-aligned, gap 8px, no divider/background.
  * Widths: Gitea mini → 320 (--overlay-width-small), tiny/small/confirm → 480 (--overlay-width-medium),
- * default → 640 (--overlay-width-large).
+ * default → 640 (--overlay-width-large). 29.x has no sizes: as wide as its content, 480 to 640.
  * Gitea's mobile paddings are !important → overlays.important.css.
  */
 
 /* ---------- backdrop ---------- */
-.ui.dimmer {
+.ui.dimmer,
+.modal-backdrop {
   background: var(--overlay-backdrop-bgColor);
   animation-duration: var(--base-duration-200);
 }
 
-/* ---------- dialog ---------- */
-.ui.modal {
+/* ---------- dialog ----------
+   a list, not :is(): that would lift .modal-dialog to (0,2,0), above its own size rule below */
+.ui.modal,
+.modal-dialog {
   width: var(--overlay-width-large);
   max-width: calc(100vw - var(--base-size-64));
   border: 0;
@@ -28,6 +32,14 @@
   color: var(--fgColor-default);
   font-size: var(--text-body-size-medium);
   line-height: var(--text-body-lineHeight-medium);
+}
+
+/* 29.x: `position: relative` anchors the close button */
+.modal-dialog {
+  position: relative;
+  width: fit-content;
+  min-width: min(var(--overlay-width-medium), calc(100vw - var(--base-size-64)));
+  max-width: min(var(--overlay-width-large), calc(100vw - var(--base-size-64)));
 }
 
 .ui.mini.modal {
@@ -40,18 +52,18 @@
   width: var(--overlay-width-medium);
 }
 
-.ui.modal > :first-child:not(.icon) {
+:is(.ui.modal, .modal-dialog) > :first-child:not(.icon) {
   border-top-left-radius: var(--borderRadius-large);
   border-top-right-radius: var(--borderRadius-large);
 }
 
-.ui.modal > :last-child {
+:is(.ui.modal, .modal-dialog) > :last-child:not(.close-modal) {
   border-bottom-left-radius: var(--borderRadius-large);
   border-bottom-right-radius: var(--borderRadius-large);
 }
 
 /* ---------- header (Dialog.Header + Dialog.Title) ---------- */
-.ui.modal > .header {
+:is(.ui.modal, .modal-dialog) > .header {
   padding: calc(var(--base-size-8) + var(--base-size-6)) var(--base-size-16);
   border: 0;
   background: transparent;
@@ -68,7 +80,7 @@
   padding-right: calc(var(--base-size-8) + var(--control-medium-size) + var(--base-size-8));
 }
 
-.ui.modal > .header .svg {
+:is(.ui.modal, .modal-dialog) > .header .svg {
   color: var(--fgColor-muted);
   vertical-align: text-bottom;
 }
@@ -100,25 +112,58 @@
   background: var(--control-transparent-bgColor-active);
 }
 
+/* 29.x's own close button sits in the header and draws its X in ::before; custom/footer.tmpl adds the same one to
+   the dialogs without */
+.modal-dialog .close-modal {
+  top: var(--base-size-8);
+  right: var(--base-size-8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-medium-size);
+  height: var(--control-medium-size);
+  border-radius: var(--borderRadius-medium);
+  color: var(--fgColor-muted);
+  opacity: 1;
+  transform: none;
+}
+
+.modal-dialog .close-modal::before {
+  width: var(--base-size-16);
+  height: var(--base-size-16);
+}
+
+.modal-dialog .close-modal:hover {
+  background: var(--control-transparent-bgColor-hover);
+}
+
+.modal-dialog .close-modal:active {
+  background: var(--control-transparent-bgColor-active);
+}
+
+.modal-dialog:has(.close-modal) > .header {
+  padding-right: calc(var(--base-size-8) + var(--control-medium-size) + var(--base-size-8));
+}
+
 /* ---------- body ---------- */
-.ui.modal > .content,
-.ui.modal form > .content {
+:is(.ui.modal, .modal-dialog) > .content,
+:is(.ui.modal, .modal-dialog) form > .content {
   padding: var(--base-size-16);
   background: transparent;
   font-size: var(--text-body-size-medium);
   line-height: var(--text-body-lineHeight-medium);
 }
 
-.ui.modal > .content > p:last-child {
+:is(.ui.modal, .modal-dialog) > .content > p:last-child {
   margin-bottom: 0;
 }
 
 /* ---------- footer ---------- */
-.ui.modal > .actions,
-.ui.modal .content + .actions,
-.ui.modal .content + form > .actions,
-.ui.modal .content > form > .actions,
-.ui.modal .content > .actions {
+:is(.ui.modal, .modal-dialog) > .actions,
+:is(.ui.modal, .modal-dialog) .content + .actions,
+:is(.ui.modal, .modal-dialog) .content + form > .actions,
+:is(.ui.modal, .modal-dialog) .content > form > .actions,
+:is(.ui.modal, .modal-dialog) .content > .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -129,17 +174,17 @@
 }
 
 /* a footer placed inside the body (form layouts) keeps the body's padding and adds the Primer 16px gap */
-.ui.modal .content > form > .actions,
-.ui.modal .content > .actions {
+:is(.ui.modal, .modal-dialog) .content > form > .actions,
+:is(.ui.modal, .modal-dialog) .content > .actions {
   padding: var(--base-size-16) 0 0;
 }
 
-.ui.modal .actions > .button {
+:is(.ui.modal, .modal-dialog) .actions > .button {
   margin: 0;
 }
 
 /* Dialog footer buttons are medium (32px) Primer buttons, even where Gitea marks them small/tiny */
-.ui.modal .actions > .ui.button:is(.small, .tiny, .mini) {
+:is(.ui.modal, .modal-dialog) .actions > .ui.button:is(.small, .tiny, .mini) {
   gap: var(--control-medium-gap);
   height: var(--control-medium-size);
   min-height: var(--control-medium-size);
@@ -148,12 +193,12 @@
 }
 
 /* GitHub dialog buttons are text-only (Gitea adds x / check icons to Cancel / OK) */
-.ui.modal .actions > .ui.button:not(.icon, .danger) > .svg {
+:is(.ui.modal, .modal-dialog) .actions > .ui.button:not(.icon, .danger) > .svg {
   display: none;
 }
 
 /* single danger button ("I understand the consequences…") spans the footer like GitHub's repo deletion */
-.ui.modal .actions > .ui.button.danger {
+:is(.ui.modal, .modal-dialog) .actions > .ui.button.danger {
   width: 100%;
 }
 
@@ -169,8 +214,8 @@
       confirmation (projects "set default column") keep Gitea's colour: CSS cannot tell which trigger opened the modal.
    The rare class leads each compound after the body:has() (.modal.ui, .ok.ui…): PERF-2 in build/lint.mjs. */
 :is(
-  .ui.modal:is(.delete, [id*="delete"], [id*="remove"], [id*="leave"], [id*="revoke"], [id^="disable-"], [id^="cancel-"]),
-  body:has(:is([data-modal-confirm], [data-modal-confirm-content]):is(.red, [data-url*="delete"], [data-url*="remove"])):not(:has(:is([data-modal-confirm], [data-modal-confirm-content]):not(.red, [data-url*="delete"], [data-url*="remove"]))) .modal.ui:not([id])
+  :is(.ui.modal, .modal-dialog):is(.delete, [id*="delete"], [id*="remove"], [id*="leave"], [id*="revoke"], [id^="disable-"], [id^="cancel-"]),
+  body:has(:is([data-modal-confirm], [data-modal-confirm-content]):is(.red, [data-url*="delete"], [data-url*="remove"])):not(:has(:is([data-modal-confirm], [data-modal-confirm-content]):not(.red, [data-url*="delete"], [data-url*="remove"]))) :is(.modal.ui, .modal-dialog):not([id])
 ) .actions > .ok.ui.primary.button {
   /* the controls' primary-button rules (rest / hover / pressed / disabled) then draw Primer's danger variant */
   --button-primary-bgColor-rest: var(--button-danger-bgColor-rest);
@@ -190,8 +235,8 @@
 
 /* filled red while hovered / pressed: white label */
 :is(
-  .ui.modal:is(.delete, [id*="delete"], [id*="remove"], [id*="leave"], [id*="revoke"], [id^="disable-"], [id^="cancel-"]),
-  body:has(:is([data-modal-confirm], [data-modal-confirm-content]):is(.red, [data-url*="delete"], [data-url*="remove"])):not(:has(:is([data-modal-confirm], [data-modal-confirm-content]):not(.red, [data-url*="delete"], [data-url*="remove"]))) .modal.ui:not([id])
+  :is(.ui.modal, .modal-dialog):is(.delete, [id*="delete"], [id*="remove"], [id*="leave"], [id*="revoke"], [id^="disable-"], [id^="cancel-"]),
+  body:has(:is([data-modal-confirm], [data-modal-confirm-content]):is(.red, [data-url*="delete"], [data-url*="remove"])):not(:has(:is([data-modal-confirm], [data-modal-confirm-content]):not(.red, [data-url*="delete"], [data-url*="remove"]))) :is(.modal.ui, .modal-dialog):not([id])
 ) .actions > .ok.ui.primary.button:is(:hover, :active) {
   --button-primary-fgColor-rest: var(--button-danger-fgColor-hover);
   box-shadow: none;

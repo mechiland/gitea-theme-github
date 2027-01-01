@@ -133,6 +133,11 @@
   color: var(--fgColor-muted);
 }
 
+/* 29.x writes the dots as elements: the ones above follow the parts */
+#issue-list > .item .item-body > span[aria-hidden] {
+  display: none;
+}
+
 /* narrow viewports: the meta line flows as text like github.com instead of wrapping whole flex items onto
    8px-spaced rows (the "opened … by" part is plain text and may break inside) */
 @media (max-width: 767.98px) {

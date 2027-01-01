@@ -3,7 +3,7 @@
 [![Build & release](https://github.com/mechiland/gitea-theme-github/actions/workflows/release.yml/badge.svg)](https://github.com/mechiland/gitea-theme-github/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A GitHub look-and-feel theme for **Gitea 1.27.x and 28.x** (tested on 1.27.3 and 28.0.0–28.4.0; one package for all), in light, dark and auto (follows the OS color scheme).
+A GitHub look-and-feel theme for **Gitea 1.27.x, 28.x and 29.x** (tested on 1.27.3, 28.0.0–28.4.0 and 29.0.0; one package for all), in light, dark and auto (follows the OS color scheme).
 
 It is built from GitHub's own open-source design system, not by recolouring Gitea:
 - every color, size, radius, shadow, type and motion value comes from [Primer Primitives](https://primer.style/product/primitives/) (`@primer/primitives` 11.10.0);
@@ -48,7 +48,7 @@ The theme is a set of files for Gitea's custom directory (`CUSTOM_PATH`, `$GITEA
 
 ### 1. Download the release package
 
-Take `gitea-theme-github-<version>-gitea1.27-28.tar.gz` (or `.zip`) from [Releases](https://github.com/mechiland/gitea-theme-github/releases), or the `gitea-theme-github` artifact of the latest [CI run](https://github.com/mechiland/gitea-theme-github/actions).
+Take `gitea-theme-github-<version>-gitea1.27-28-29.tar.gz` (or `.zip`) from [Releases](https://github.com/mechiland/gitea-theme-github/releases), or the `gitea-theme-github` artifact of the latest [CI run](https://github.com/mechiland/gitea-theme-github/actions).
 
 It contains:
 
@@ -66,13 +66,13 @@ INSTALL.md, LICENSE, NOTICE
 **Docker (docker compose, volume `./gitea:/data`):**
 
 ```bash
-tar -xzf gitea-theme-github-*-gitea1.27-28.tar.gz -C ./gitea/gitea
+tar -xzf gitea-theme-github-*-gitea1.27-28-29.tar.gz -C ./gitea/gitea
 ```
 
 **Binary / systemd:**
 
 ```bash
-sudo tar -xzf gitea-theme-github-*-gitea1.27-28.tar.gz -C /var/lib/gitea/custom
+sudo tar -xzf gitea-theme-github-*-gitea1.27-28-29.tar.gz -C /var/lib/gitea/custom
 sudo chown -R git:git /var/lib/gitea/custom
 ```
 
@@ -91,7 +91,7 @@ With the Docker image, you can set the same values with environment variables in
 ```yaml
 services:
   server:
-    image: docker.gitea.com/gitea:28.4.0   # or 1.27.3 / another supported 28.x version
+    image: docker.gitea.com/gitea:29.0.0   # or 1.27.3 / a supported 28.x version
     environment:
       - GITEA__ui__THEMES=gitea-auto,gitea-light,gitea-dark,github-auto,github-light,github-dark
       - GITEA__ui__DEFAULT_THEME=github-auto
@@ -124,9 +124,9 @@ Extracting never deletes files. If the release notes say a template was removed,
 
 ### Notes
 
-- **Gitea version:** the templates are copies of Gitea templates with added GitHub-only blocks. Where Gitea 1.27 and 28 differ, a template carries both variants and picks one from the running Gitea version (`AppVer`), so you can install the package before upgrading Gitea from 1.27 to 28 and keep it afterwards. Packages up to v0.1.2 only work on 1.27.x: on 28.x the repository home and file pages fail to render. Re-check the templates when a new Gitea major comes out. The CSS alone still works without the templates, but you lose the cascade layering (see [ARCHITECTURE.md §3](ARCHITECTURE.md)), the GitHub-style header and a few page structures.
+- **Gitea version:** the templates are copies of Gitea templates with added GitHub-only blocks. Where Gitea 1.27, 28 and 29 differ, a template carries each variant and picks one from the running Gitea version (`AppVer`), so you can install the package before upgrading Gitea from one of these series to the next and keep it afterwards. Packages up to v0.1.2 only work on 1.27.x: on 28.x the repository home and file pages fail to render. Re-check the templates when a new Gitea major comes out. The CSS alone still works without the templates, but you lose the cascade layering (see [ARCHITECTURE.md §3](ARCHITECTURE.md)), the GitHub-style header and a few page structures.
 - **Footer:** shows the running Gitea version next to "Powered by Gitea" (Gitea's own `[other] SHOW_FOOTER_VERSION`, on by default; admins get a link to the site configuration). Set it to `false` to hide it.
-- **If you already override templates:** the package ships these templates (all under `templates/`): `base/head_style.tmpl`, `base/head_navbar.tmpl`, `base/head_impersonate_banner.tmpl` (Gitea 28.1.0's file, needed so 1.27 can load the navbar), `custom/footer.tmpl`, `custom/gh_head_navbar.tmpl`, `repo/blame.tmpl`, `repo/commits_list.tmpl`, `repo/issue/list.tmpl`, `repo/view_file.tmpl`, `repo/view_list.tmpl`, `repo/wiki/view.tmpl`, `user/settings/layout_head.tmpl`. If you override one of them yourself, extracting the package replaces your copy. Back it up first and merge the GitHub additions by hand: the `{{if StringUtils.HasPrefix … "github-"}}` blocks, and in `repo/view_list.tmpl` the `hidden` "N Commits" link (`a.m-commit-count`).
+- **If you already override templates:** the package ships these templates (all under `templates/`): `base/head_style.tmpl`, `base/head_navbar.tmpl`, `base/head_impersonate_banner.tmpl` (Gitea's own file, needed so 1.27 can load the navbar), `custom/footer.tmpl`, `custom/gh_head_navbar.tmpl`, `repo/blame.tmpl`, `repo/commits_list.tmpl`, `repo/issue/list.tmpl`, `repo/toc_popup.tmpl` (Gitea 29.0.0's file, needed so 1.27 and 28 can load the file and wiki pages), `repo/view_file.tmpl`, `repo/view_list.tmpl`, `repo/wiki/view.tmpl`, `user/settings/layout_head.tmpl`. If you override one of them yourself, extracting the package replaces your copy. Back it up first and merge the GitHub additions by hand: the `{{if StringUtils.HasPrefix … "github-"}}` blocks, and in `repo/view_list.tmpl` the `hidden` "N Commits" link (`a.m-commit-count`).
 - **Without the templates:** the repo home falls back to Gitea's Commits / Branches / Tags bar for the commit-history link. With `repo/view_list.tmpl`, "N Commits" sits at the right of the latest-commit row, as on github.com.
 - **Icons are global:** the SVG icons replace Gitea's icons for every theme. They depict the same things, drawn as Octicons.
 - **Browser support:** Chrome/Edge 112+, Safari 16.5+, Firefox 121+. The theme uses `@layer`, `:has()` and CSS nesting.
@@ -141,7 +141,7 @@ npm run upstream   # cache templates + frontend sources for every version in bui
 npm test           # build/packaging regression tests
 npm run lint       # no literal colors outside the token layer, type/radius/shadow from tokens, selector ownership
 npm run build -- --strict  # → dist/theme-github-{auto,light,dark}.css (budget: ≤ 340 KB each, minified)
-npm run package    # → dist/gitea-theme-github-<version>-gitea1.27-28.{zip,tar.gz} (the drop-in package above)
+npm run package    # → dist/gitea-theme-github-<version>-gitea1.27-28-29.{zip,tar.gz} (the drop-in package above)
 ```
 
 Where things live:
@@ -163,8 +163,8 @@ Captures and reports are local artifacts: `shots/`, `docs/reference/`, `docs/pag
 
 ### Compatibility and CI / releases
 
-One package supports both **Gitea 1.27.x and 28.x**. The CI matrix is defined once in
-[`build/gitea-versions.json`](build/gitea-versions.json): **1.27.3 and 28.0.0–28.4.0**.
+One package supports **Gitea 1.27.x, 28.x and 29.x**. The CI matrix is defined once in
+[`build/gitea-versions.json`](build/gitea-versions.json): **1.27.3, 28.0.0–28.4.0 and 29.0.0**.
 It is also used for upstream source checks and the package's `INSTALL.md` and `COMPATIBILITY.json`.
 Older 1.27 patch releases are not separate CI targets. A future Gitea release is added to this matrix after review;
 existing targets stay in the matrix when support is extended.
@@ -185,14 +185,14 @@ See [`tools/visual/README.md`](tools/visual/README.md) for local runs, reports a
 
 A `v*` tag publishes a GitHub Release **only after every matrix job succeeds**, using the same archives tested above.
 The release job also verifies that every version's report names the same archive SHA-256. CI failure prevents publication.
-The `.zip` and `.tar.gz` remain named `gitea-theme-github-<version>-gitea1.27-28.*`.
+The `.zip` and `.tar.gz` remain named `gitea-theme-github-<version>-gitea1.27-28-29.*`.
 
 To run the same container check locally (requires Docker and Playwright Chromium):
 
 ```bash
 npx playwright install chromium
 npm run package
-npm run compat -- --version 28.4.0 --package dist/gitea-theme-github-<version>-gitea1.27-28.tar.gz
+npm run compat -- --version 28.4.0 --package dist/gitea-theme-github-<version>-gitea1.27-28-29.tar.gz
 ```
 
 Use each version from the matrix to run the complete check. The tool creates disposable data and removes its
@@ -214,7 +214,7 @@ The live command needs an authenticated shoot-tool session for that instance; af
 
 ## Contributing
 
-Bug reports, visual fixes and documentation improvements are welcome. Changes must remain compatible with both **Gitea 1.27.x and 28.x**.
+Bug reports, visual fixes and documentation improvements are welcome. Changes must remain compatible with **Gitea 1.27.x, 28.x and 29.x**.
 
 - **Report a bug:** open an issue with your Gitea and browser versions, steps to reproduce, and screenshots when relevant.
 - **Make a change:** read [ARCHITECTURE.md](ARCHITECTURE.md), keep changes focused, and edit `src/` or `templates/` rather than generated files in `dist/`. Reuse the existing Primer tokens.

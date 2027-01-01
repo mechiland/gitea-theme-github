@@ -1,23 +1,37 @@
 {{- /* gitea-theme-github (ARCHITECTURE.md §7/§10, request OV-4): Primer Dialogs always have a close IconButton.
      Most Gitea modals have none, and CSS cannot add a clickable control. For github-* themes only, prepend a
      `button.close.inside` to every .ui.modal (Fomantic closes a modal on click of any `> .close` child; overlays
-     styles it). Other themes: this template renders nothing (Gitea's custom/footer.tmpl is empty). */ -}}
+     styles it); 29.x: a last `button.close-modal` in every dialog.modal-dialog. Other themes: this template renders
+     nothing (Gitea's custom/footer.tmpl is empty). */ -}}
 {{- if StringUtils.HasPrefix ctx.CurrentWebTheme.InternalName "github-" -}}
 <template id="gh-dialog-close"><button type="button" class="close inside" aria-label="{{ctx.Locale.Tr "modal.cancel"}}">{{svg "octicon-x" 16}}</button></template>
 <script nonce="{{ctx.CspScriptNonce}}">
 (() => {
   const tpl = document.querySelector('#gh-dialog-close');
   if (!tpl) return;
+  const add29 = (m) => {
+    if (m.querySelector('.close-modal')) return;
+    const close = document.createElement('button'); // last: a dialog focuses its first control
+    close.type = 'button';
+    close.className = 'close-modal';
+    close.ariaLabel = tpl.content.firstElementChild.ariaLabel;
+    m.append(close);
+  };
   const add = (m) => { if (!m.querySelector(':scope > .close')) m.prepend(tpl.content.firstElementChild.cloneNode(true)); };
-  const scan = (n) => { if (n.matches?.('.ui.modal')) add(n); n.querySelectorAll?.('.ui.modal').forEach(add); };
+  const scan = (n) => { if (n.matches?.('.ui.modal')) add(n); n.querySelectorAll?.('.ui.modal').forEach(add);
+    if (n.matches?.('.modal-dialog')) add29(n); n.querySelectorAll?.('.modal-dialog').forEach(add29); };
   scan(document.body);
   new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) scan(n); })
     .observe(document.body, {childList: true, subtree: true});
 })();
 </script>
+{{- /* 29.x dropped the page classes of the forgot password pages; src/pages/auth scopes on them. */ -}}
+{{- if and (StringUtils.HasPrefix AppVer "29.") (StringUtils.HasPrefix (StringUtils.ToString .Link) (print AppSubUrl "/user/forgot_password")) }}
+<script nonce="{{ctx.CspScriptNonce}}">document.querySelector('.page-content').classList.add('user', 'forgot', 'password');</script>
+{{- end -}}
 {{- /* PR "Files changed" for a single commit (/pulls/N/commits/<sha>): github.com shows the commit's message box
      (title, body, Prev / Next ButtonGroup, Browse files; author row with the short SHA) above the diff. Gitea only has
-     the "showing only changes of commit X" banner (repo/diff/box.tmpl, same in 1.27.3 and 28.1.0), so the box is
+     the "showing only changes of commit X" banner (repo/diff/box.tmpl, same in 1.27.3 and 28.1.0; 29.x has its own), so the box is
      rendered here and replaces that banner instead of overriding box.tmpl (which differs between the two versions).
      CompareInfo.Commits is newest first (git log base..head): Prev = the item after the current one, Next = the item
      before it. */ -}}

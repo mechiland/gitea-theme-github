@@ -196,3 +196,9 @@
 :is(#comment-form, #new-issue, .code-comments-list form.comment-form) .field:has(> .combo-markdown-editor > .ui.tab.active[data-tab-panel="markdown-previewer"]) ~ .field:has(> .dropzone) {
   display: none;
 }
+
+/* the notice in the composer's place (sign in, archived repository) is translucent: an opaque base keeps the timeline
+   line from showing through */
+.repository.view.issue .comment-list > .ui.warning.message {
+  background: linear-gradient(var(--bgColor-attention-muted) 0 0) var(--bgColor-default);
+}

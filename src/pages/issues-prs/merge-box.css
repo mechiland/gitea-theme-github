@@ -251,3 +251,23 @@
   align-self: flex-start;
   margin-top: var(--base-size-2);
 }
+
+/* ---------- 29.x ----------
+   Gitea's own box follows github.com's: a 40px .merge-box-icon, rows of round status icon + title + detail, a checks
+   section that opens in place, and a muted footer with the merge button. The rules above were written for the rows of
+   28.x; these keep the rows of 29.x on the box's 16px grid. */
+.merge-box-icon ~ .content .merge-section > .item {
+  padding: var(--base-size-16);
+}
+
+.merge-box-icon ~ .content .merge-section > .merge-box-checks {
+  padding: 0;
+}
+
+.merge-section .merge-box-checks .commit-status-item {
+  padding: var(--base-size-8);
+}
+
+.merge-section > .merge-box-footer {
+  background: var(--bgColor-muted);
+}

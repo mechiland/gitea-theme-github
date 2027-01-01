@@ -3,9 +3,9 @@
  * 8px gap; help text 12px muted under the control; sections split by 1px --borderColor-muted rules) instead of
  * Gitea's two-column "left-right-form" (250px right-aligned labels, 50% controls).
  * Gitea: templates/repo/create.tmpl — .repository.new-repo > .ui.container.medium-width > top attached header +
- * attached segment > form.ui.form.left-right-form.new-repo-form > .inline.field (label, control, .help).
+ * attached segment > form.ui.form.left-right-form (+ .new-repo-form before 29.x) > .inline.field (label, control, .help).
  */
-.new-repo-form .inline.field {
+:where(.new-repo) .left-right-form .inline.field {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -13,7 +13,7 @@
   margin: 0 0 var(--base-size-16);
 }
 
-.new-repo-form .inline.field > label {
+:where(.new-repo) .left-right-form .inline.field > label {
   width: auto;
   margin: 0;
   font-size: var(--text-body-size-medium);
@@ -22,18 +22,18 @@
   text-align: left;
 }
 
-.new-repo-form .inline.field > .help {
+:where(.new-repo) .left-right-form .inline.field > .help {
   margin: 0;
 }
 
-.new-repo-form .inline.field input:not([type="checkbox"], [type="radio"]),
-.new-repo-form .inline.field > .ui.dropdown,
-.new-repo-form .inline.field > textarea {
+:where(.new-repo) .left-right-form .inline.field input:not([type="checkbox"], [type="radio"]),
+:where(.new-repo) .left-right-form .inline.field > .ui.dropdown,
+:where(.new-repo) .left-right-form .inline.field > textarea {
   width: 100%;
   max-width: calc(var(--base-size-128) * 3 + var(--base-size-48) + var(--base-size-8));
 }
 
-.new-repo-form .divider {
+:where(.new-repo) .left-right-form .divider {
   margin: var(--base-size-24) 0;
   border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
   border-bottom: 0;
@@ -73,39 +73,39 @@
 /* Owner / Repository name on one row (github.com): the two fields become `display: contents` in a 3-column grid
    (owner | "/" | name); labels row 1, controls row 2, help texts full width below; every other form child spans
    the grid and auto-places after them. */
-.new-repo-form {
+:where(.new-repo) .left-right-form {
   display: grid;
   grid-template-columns: minmax(0, 2fr) auto minmax(0, 3fr);
   column-gap: var(--base-size-8);
   max-width: calc(var(--base-size-128) * 3 + var(--base-size-48) + var(--base-size-8));
 }
 
-.new-repo-form > * {
+:where(.new-repo) .left-right-form > * {
   grid-column: 1 / -1;
 }
 
-.new-repo-form > .field:is(:has(> #repo_owner_dropdown), :has(> #repo_name)) {
+:where(.new-repo) .left-right-form > .field:is(:has(> #repo_owner_dropdown), :has(> #repo_name)) {
   display: contents;
 }
 
-.new-repo-form > .field > :is(label, #repo_owner_dropdown, #repo_name) {
+:where(.new-repo) .left-right-form > .field > :is(label, #repo_owner_dropdown, #repo_name) {
   grid-row: 1;
   grid-column: 1;
   margin: 0 0 var(--base-size-8);
 }
 
-.new-repo-form > .field > :is(#repo_owner_dropdown, #repo_name) {
+:where(.new-repo) .left-right-form > .field > :is(#repo_owner_dropdown, #repo_name) {
   grid-row: 2;
   width: 100%;
   min-width: 0; /* Fomantic selection dropdown: 14em */
   margin: 0;
 }
 
-.new-repo-form > .field > :is([for="repo_name"], #repo_name) {
+:where(.new-repo) .left-right-form > .field > :is([for="repo_name"], #repo_name) {
   grid-column: 3;
 }
 
-.new-repo-form > .field:has(> #repo_name)::before {
+:where(.new-repo) .left-right-form > .field:has(> #repo_name)::before {
   content: "/";
   grid-row: 2;
   grid-column: 2;
@@ -113,16 +113,16 @@
   font-size: var(--text-title-size-medium);
 }
 
-.new-repo-form > .field > .help {
+:where(.new-repo) .left-right-form > .field > .help {
   grid-column: 1 / -1;
 }
 
-.new-repo-form > .field:has(> #repo_owner_dropdown) > .help {
+:where(.new-repo) .left-right-form > .field:has(> #repo_owner_dropdown) > .help {
   grid-row: 3;
   margin-top: var(--base-size-8);
 }
 
-.new-repo-form > .field:has(> #repo_name) > .help {
+:where(.new-repo) .left-right-form > .field:has(> #repo_name) > .help {
   grid-row: 4;
   margin: var(--base-size-8) 0 var(--base-size-16);
 }

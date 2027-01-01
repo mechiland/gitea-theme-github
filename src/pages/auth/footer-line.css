@@ -1,8 +1,9 @@
 /* The second container ("Need an account? Register now." + "Sign in with a passkey") — github.com/login
  * .authentication-footer: no Box, centred 14px normal text, 16px below the form block (+4px top margin of
- * the paragraph), the sign-up line first and the passkey link (Button--link, 14px medium) 16px below it. */
+ * the paragraph), the sign-up line first and the passkey link (Button--link, 14px medium) 16px below it.
+ * 29.x: a .ui.segment.tw-text-center with only the sign-up line; the passkey button is with the providers. */
 
-.page-content.user:is(.signin, .signup, .link-account) .ui.container.fluid > .ui.attached.segment.header {
+.page-content.user:is(.signin, .signup, .link-account) .ui.container.fluid > .ui.segment:is(.attached.header, .tw-text-center) {
   width: auto;
   margin: 0;
   padding: var(--base-size-4) 0 0;
@@ -18,17 +19,17 @@
   text-align: center;
 }
 
-.page-content.user:is(.signin, .signup, .link-account) .ui.container.fluid > .ui.attached.segment.header > .field {
+.page-content.user:is(.signin, .signup, .link-account) .ui.container.fluid > .ui.segment:is(.attached.header, .tw-text-center) > .field {
   order: -1;
   margin: 0;
 }
 
-.page-content.user:is(.signin, .signup, .link-account) .ui.container.fluid > .ui.attached.segment.header .signin-passkey {
+.page-content.user:is(.signin, .signup, .link-account) .ui.container.fluid > .ui.segment:is(.attached.header, .tw-text-center) .signin-passkey {
   font-weight: var(--base-text-weight-medium);
   cursor: pointer;
 }
 
-.page-content.user:is(.signin, .signup, .link-account) .ui.container.fluid > .ui.attached.segment.header > .ui.message {
+.page-content.user:is(.signin, .signup, .link-account) .ui.container.fluid > .ui.segment:is(.attached.header, .tw-text-center) > .ui.message {
   width: 100%;
   margin: 0;
   text-align: left;

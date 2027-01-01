@@ -31,11 +31,13 @@
   }
  },
  ".issue.repository.view": [
+  "devtest/pull-merge-box.tmpl",
   "repo/issue/view.tmpl",
   "repo/pulls/commits.tmpl",
   "repo/pulls/files.tmpl"
  ],
  ".issue.view": [
+  "devtest/pull-merge-box.tmpl",
   "repo/issue/view.tmpl",
   "repo/pulls/commits.tmpl",
   "repo/pulls/files.tmpl"
@@ -70,7 +72,7 @@
    "repo/issue/milestones.tmpl"
   ],
   "waived": {
-   "user/dashboard/milestones.tmpl": "probe 4/16 apply: the shared list-header search input (list.css :is(.issue-list, .milestone-issue-list, .repository.milestones\u2026) .list-header*) \u2014 same component, same styling intended"
+   "user/dashboard/milestones.tmpl": "probe 4/16 apply: the shared list-header search input (list.css :is(.issue-list, .milestone-issue-list, .repository.milestones…) .list-header*) — same component, same styling intended"
   }
  },
  ".milestones:not(.dashboard):not(.projects)": [

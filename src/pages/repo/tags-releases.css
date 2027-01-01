@@ -134,7 +134,7 @@
    Compare under the title and tag · commit on their own line (< 768). .meta becomes `display: contents` and the card
    a row + column subgrid of the entry, so the meta items land in the card's rows: 1 title (+ Compare ≥ 768),
    2 Compare (< 768), 3 byline (+ tag, commit ≥ 768), 4 rule (≥ 768) / tag · commit (< 768), 5 notes, 6 rule,
-   7 assets. Rows left empty collapse (no row gap). Columns: byline | tag | commit | rest. */
+   7 contributors (29.x), 8 assets, 9 reactions (29.x). Rows left empty collapse (no row gap). Columns: byline | tag | commit | rest. */
 #release-list > .release-entry {
   display: grid;
   grid-template-columns: auto auto auto minmax(0, 1fr);
@@ -151,13 +151,14 @@
   display: grid;
   grid-template-rows: subgrid;
   grid-template-columns: subgrid;
-  grid-row: 1 / span 7;
+  grid-row: 1 / span 9;
   grid-column: 1 / -1;
   padding: var(--base-size-16);
   border-radius: var(--borderRadius-medium);
 }
 
-#release-list .detail:not(:has(.attachment-list > .item)) {
+/* nothing below the notes; 29.x always renders the assets there, also an empty list */
+#release-list .detail:not(:has(.attachment-list > .item, > details:not(.download))) {
   grid-row: 1 / span 5;
 }
 
@@ -182,8 +183,18 @@
   grid-row: 6;
 }
 
-#release-list .detail > details.download {
+#release-list .detail > .release-contributors {
   grid-row: 7;
+  margin-top: var(--base-size-16);
+}
+
+#release-list .detail > details {
+  grid-row: 8;
+}
+
+#release-list .detail > .bottom-reactions {
+  grid-row: 9;
+  margin: var(--base-size-16) 0 0;
 }
 
 /* tag / commit: painted above the card (which comes later in the DOM) */
@@ -313,13 +324,13 @@
   border-top: var(--borderWidth-thin) solid var(--borderColor-default);
 }
 
-#release-list .detail > details.download {
+#release-list .detail > details {
   padding: var(--base-size-16) 0 0;
 }
 
 /* "▸ Downloads": github.com's Assets disclosure draws an Octicon triangle (16px, rotated when open) instead of the
    native marker (FG2-062) */
-#release-list .detail > details.download > summary {
+#release-list .detail > details > summary {
   display: flex;
   align-items: center;
   gap: var(--base-size-8);
@@ -337,7 +348,7 @@
   display: none;
 }
 
-#release-list .detail > details.download > summary::before { /* triangle-right, 16px box */
+#release-list .detail > details > summary::before { /* triangle-right, 16px box */
   content: "";
   width: var(--base-size-16);
   height: var(--base-size-16);
@@ -345,11 +356,11 @@
   clip-path: polygon(25% 22%, 81% 50%, 25% 78%); /* github.com's disclosure marker: ~9px */
 }
 
-#release-list .detail > details.download[open] > summary::before {
+#release-list .detail > details[open] > summary::before {
   rotate: 90deg;
 }
 
-#release-list .detail > details.download[open] > summary {
+#release-list .detail > details[open] > summary {
   margin-bottom: var(--base-size-16);
 }
 
@@ -373,9 +384,17 @@
   line-height: calc(var(--base-size-16) + var(--base-size-2));
 }
 
-.attachment-list > .item > a > strong {
+.attachment-list > .item > a > strong,
+#release-list details .flex-divided-list > .item > a > strong {
   gap: var(--base-size-8);
   color: var(--fgColor-accent);
+}
+
+/* 29.x: the asset rows are a .flex-divided-list */
+#release-list details .flex-divided-list > .item {
+  padding-top: var(--base-size-8);
+  padding-bottom: var(--base-size-8);
+  line-height: var(--base-size-20);
 }
 
 .attachment-list .attachment-right-info {
