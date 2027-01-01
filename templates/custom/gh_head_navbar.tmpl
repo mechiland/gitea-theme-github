@@ -11,6 +11,7 @@
 {{- $gitea1 := StringUtils.HasPrefix AppVer "1."}}
 {{- $gitea29 := StringUtils.HasPrefix AppVer "29."}}
 {{- $isAuth := and (not .IsSigned) (or .PageIsSignIn .PageIsSignUp .IsResetRequest .IsResetForm .IsResetDisable
+	(StringUtils.HasPrefix (StringUtils.ToString .Link) (print AppSubUrl "/user/forgot_password"))
 	(StringUtils.HasPrefix (StringUtils.ToString .Link) (print AppSubUrl "/user/two_factor"))
 	(StringUtils.HasPrefix (StringUtils.ToString .Link) (print AppSubUrl "/user/webauthn"))
 	(StringUtils.HasPrefix (StringUtils.ToString .Link) (print AppSubUrl "/user/link_account"))) -}}

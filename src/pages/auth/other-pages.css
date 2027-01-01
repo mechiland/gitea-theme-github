@@ -89,7 +89,7 @@
 /* "Account recovery is disabled…" / "resend limit" (forgot password without a form, FG2-065 / C041): the message sits in
    a Primer Box under the title like github.com's password-reset Box — --bgColor-muted, 1px --borderColor-default,
    6px radius, 16px padding, 14px/21px text — across the auth column. */
-.page-content.user.forgot .ui.attached.segment > p.center {
+.page-content.user.forgot .ui.attached.segment > p:is(.center, :only-child) { /* 29.x: no class */
   padding: var(--base-size-16);
   border: var(--borderWidth-thin) solid var(--borderColor-default);
   border-radius: var(--borderRadius-medium);

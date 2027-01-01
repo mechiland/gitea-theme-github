@@ -19,8 +19,10 @@
   animation-duration: var(--base-duration-200);
 }
 
-/* ---------- dialog ---------- */
-:is(.ui.modal, .modal-dialog) {
+/* ---------- dialog ----------
+   a list, not :is(): that would lift .modal-dialog to (0,2,0), above its own size rule below */
+.ui.modal,
+.modal-dialog {
   width: var(--overlay-width-large);
   max-width: calc(100vw - var(--base-size-64));
   border: 0;
@@ -55,7 +57,7 @@
   border-top-right-radius: var(--borderRadius-large);
 }
 
-:is(.ui.modal, .modal-dialog) > :last-child {
+:is(.ui.modal, .modal-dialog) > :last-child:not(.close-modal) {
   border-bottom-left-radius: var(--borderRadius-large);
   border-bottom-right-radius: var(--borderRadius-large);
 }

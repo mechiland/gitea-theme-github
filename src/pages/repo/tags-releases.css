@@ -157,7 +157,8 @@
   border-radius: var(--borderRadius-medium);
 }
 
-#release-list .detail:not(:has(.attachment-list > .item, .flex-divided-list > .item)) {
+/* nothing below the notes; 29.x always renders the assets there, also an empty list */
+#release-list .detail:not(:has(.attachment-list > .item, > details:not(.download))) {
   grid-row: 1 / span 5;
 }
 

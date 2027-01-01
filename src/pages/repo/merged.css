@@ -52,9 +52,9 @@
 #commits-table > thead,
 .commits:not(.pull) > .ui.container > .repository-summary .item[href*="/commits/"],
 #release-list details.download:not(:has(.attachment-list > .item)),
-#release-list .detail:not(:has(.attachment-list > .item, .flex-divided-list > .item)) > .divider,
+#release-list .detail:not(:has(.attachment-list > .item, > details:not(.download))) > .divider,
 .wiki.view .wiki-content-parts > .tw-clear-both,
-.new-repo-form .inline.field > label:empty {
+:where(.new-repo) .left-right-form .inline.field > label:empty {
   display: none;
 }
 

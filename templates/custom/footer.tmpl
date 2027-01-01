@@ -25,9 +25,13 @@
     .observe(document.body, {childList: true, subtree: true});
 })();
 </script>
+{{- /* 29.x dropped the page classes of the forgot password pages; src/pages/auth scopes on them. */ -}}
+{{- if and (StringUtils.HasPrefix AppVer "29.") (StringUtils.HasPrefix (StringUtils.ToString .Link) (print AppSubUrl "/user/forgot_password")) }}
+<script nonce="{{ctx.CspScriptNonce}}">document.querySelector('.page-content').classList.add('user', 'forgot', 'password');</script>
+{{- end -}}
 {{- /* PR "Files changed" for a single commit (/pulls/N/commits/<sha>): github.com shows the commit's message box
      (title, body, Prev / Next ButtonGroup, Browse files; author row with the short SHA) above the diff. Gitea only has
-     the "showing only changes of commit X" banner (repo/diff/box.tmpl, same in 1.27.3 and 28.1.0), so the box is
+     the "showing only changes of commit X" banner (repo/diff/box.tmpl, same in 1.27.3 and 28.1.0; 29.x has its own), so the box is
      rendered here and replaces that banner instead of overriding box.tmpl (which differs between the two versions).
      CompareInfo.Commits is newest first (git log base..head): Prev = the item after the current one, Next = the item
      before it. */ -}}

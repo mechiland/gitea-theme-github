@@ -1,8 +1,8 @@
 {{$gitea1 := StringUtils.HasPrefix AppVer "1."}}{{$gitea29 := StringUtils.HasPrefix AppVer "29."}}{{/* gitea-theme-github: 1.27.x, 29.x, neither on 28.x; the branches keep each version's upstream markup */}}{{template "base/head" .}}
 <div role="main" aria-label="{{.Title}}" class="page-content repository wiki{{if or $gitea1 (StringUtils.HasPrefix ctx.CurrentWebTheme.InternalName "github-")}} view{{end}}">{{/* 28.x dropped `view`; github-* themes keep it (src/pages/repo/wiki.css scopes on .wiki.view) */}}
 	{{template "repo/header" .}}
-	{{$title := .title}}
-	<div class="ui container">{{/* gitea-theme-github (ARCHITECTURE.md §7, FG-022): for github-* themes the "Page:" dropdown + clone popup row is replaced by the aside.gh-wiki-aside below (Pages Box + clone input); every other theme renders upstream bytes. */}}{{if not (StringUtils.HasPrefix ctx.CurrentWebTheme.InternalName "github-")}}
+	{{$title := ""}}{{if not $gitea29}}{{$title = .title}}
+	{{end}}	<div class="ui container">{{/* gitea-theme-github (ARCHITECTURE.md §7, FG-022): for github-* themes the "Page:" dropdown + clone popup row is replaced by the aside.gh-wiki-aside below (Pages Box + clone input); every other theme renders upstream bytes. */}}{{if not (StringUtils.HasPrefix ctx.CurrentWebTheme.InternalName "github-")}}
 		{{if $gitea29}}<div class="repo-button-row">
 			<div class="flex-text-block tw-flex-1">
 				<div class="ui filter dropdown" data-no-results="{{ctx.Locale.Tr "no_results_found"}}">

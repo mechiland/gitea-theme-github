@@ -225,7 +225,10 @@ When 1.27 support ends, delete the `$gitea1` branches and the 1.27 selectors.
 - 29's `base/head_navbar_icons` contains the stopwatch popup, so the AppHeader does not render its own there.
 - Dialogs are `dialog.modal-dialog` in `.modal-backdrop`, without Fomantic. `custom/footer.tmpl` appends the close button
   as the last child, because a dialog focuses its first control.
-- 29 dropped the `jump` class of dropdowns and the page classes of "Forgot password". That page keeps the AppHeader and a Box.
+- 29 dropped the `jump` class of dropdowns, `new-repo-form` and the page classes of "Forgot password".
+  `custom/footer.tmpl` puts the last ones back.
+- A pull request's single-commit view has 29's own commit bar. 29 no longer sets `IsShowingOnlySingleCommit`, so the box
+  of `custom/footer.tmpl` is for 1.27 and 28.
 
 Pitfall: `X > :is(A > B)` does not mean "B under A under X" — the `:is()` element must match X's child AND have an
 A parent, so it silently matches nothing. List whole paths instead (`:has(> … > A > B, > … > C)`).
