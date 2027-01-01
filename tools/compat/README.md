@@ -27,9 +27,10 @@ the upstream paste attribute on every version. On versions with the plaintext fi
 it into an issue comment using the browser clipboard. The suite rejects render errors, unexpected login redirects,
 JavaScript exceptions, unlayered index.css and GitHub-theme horizontal overflow.
 
-Every page is also read before the templates are installed. With `gitea-auto` the markup must stay the same, apart from
-values that change on each request (`markup.mjs`). With `github-auto` every link of the native page must still be there;
-`LEFT_OUT` in `check.mjs` lists the exceptions. A locale key in place of its text is a fault.
+Every page is also read before the templates are installed, signed in as the administrator. With `gitea-auto` the markup must stay the same, apart from
+values that change on each request (`markup.mjs`). With `github-auto` every link target of the native page must still be
+there; `LEFT_OUT` in `check.mjs` lists the exceptions. A locale key in place of its text is a fault. Signed-out pages,
+JavaScript hooks and the look are not compared: open a new Gitea series next to the previous one as well.
 
 Reports and screenshots are written to `shots/compat/<version>/` (override with `--out`). `report.json` records the
 input archive SHA-256. CI uploads the reports even on failure; the release job requires every version to pass and

@@ -158,7 +158,7 @@ LEVEL = Warn
     nativePasteMarkers.set(route, await codeTable.getAttribute(pasteMarker));
   }
 
-  const routes = ['/', '/user/settings', '/user/settings/appearance', '/user/settings/keys', `/${repo}`, `/${repo}/src/branch/main/src`,
+  const routes = ['/', '/issues', '/pulls', '/repo/create', '/repo/migrate', '/user/settings', '/user/settings/appearance', '/user/settings/keys', `/${repo}`, `/${repo}/src/branch/main/src`,
     sourceRoute, `/${repo}/src/branch/main/GUIDE.md`, blameRoute, `/${repo}/commits/branch/main`,
     `/${repo}/issues`, issueRoute, `/${repo}/pulls/${pr.number}`, `/${repo}/pulls/${pr.number}/commits`,
     `/${repo}/pulls/${pr.number}/commits/${commit.commit.sha}?style=unified`, `/${repo}/pulls/${pr.number}/files?style=unified`, `/${repo}/pulls/${pr.number}/files?style=split`, `/${repo}/wiki/Home`, `/${repo}/wiki/?action=_pages`, `/${repo}/settings`,
@@ -201,7 +201,7 @@ LEVEL = Warn
     }
   }
   assert.equal(faults.length, 0, `faults against the native pages:\n${faults.join('\n')}`);
-  check('native themes get the upstream markup, GitHub themes keep every link', {pages: routes.length});
+  check('signed in, on the seeded pages: native themes get the upstream markup, GitHub themes keep every link target', {pages: routes.length});
 
   for (const theme of ['github-auto', 'gitea-auto']) {
     await api('PATCH', '/user/settings', {theme});

@@ -41,7 +41,7 @@ export function firstDifference(expected, actual) {
 export function linksOf(html) {
   const targets = new Set();
   for (const [, tag, attributes] of html.matchAll(/<(a|form)\b([^>]*)>/g)) {
-    const target = attributes.match(tag === 'a' ? /\bhref="([^"]*)"/ : /\baction="([^"]*)"/)?.[1];
+    const target = attributes.match(tag === 'a' ? /\shref="([^"]*)"/ : /\saction="([^"]*)"/)?.[1];
     if (target && target !== '#') targets.add(decode(target));
   }
   return targets;
