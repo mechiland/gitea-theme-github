@@ -8,7 +8,7 @@ const output = path.resolve('shots/visual', state.version);
 
 export default defineConfig({
   testDir: import.meta.dirname,
-  testMatch: 'theme.spec.mjs',
+  testMatch: state.version.startsWith('29.') ? ['theme.spec.mjs', 'gitea29.spec.mjs'] : 'theme.spec.mjs',
   timeout: 30_000,
   workers: 1,
   retries: 0,

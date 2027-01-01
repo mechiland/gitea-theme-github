@@ -171,7 +171,7 @@ existing targets stay in the matrix when support is extended.
 
 [`.github/workflows/release.yml`](.github/workflows/release.yml) runs on every push and pull request:
 
-1. visual regression on Gitea 1.27.3, 28.2.0 and 28.4.0 (light/dark, desktop/mobile), with screenshot diffs and reports;
+1. run visual regression tests on Gitea 1.27.3, 28.2.0, 28.4.0 and 29.0.0 (light/dark, desktop/mobile), with screenshot diffs and reports;
 2. run build regression tests, fetch all matrix versions' upstream sources, and check selectors against each version;
 3. build the release candidate with strict checks and the **340 KB** budget, then package **once** for the compatibility matrix;
 4. install that unchanged archive in a fresh container for every matrix version;
@@ -180,7 +180,7 @@ existing targets stay in the matrix when support is extended.
 6. retain screenshots, logs and a JSON report recording the archive SHA-256 for each version.
 
 The visual jobs must pass before packaging the release candidate or publishing. They create their own fixed test data and
-compare the candidate with an explicitly approved source revision in the same CI environment.
+compare the candidate with the [approved revision for each Gitea series](tools/visual/baseline.json) in the same CI environment.
 See [`tools/visual/README.md`](tools/visual/README.md) for local runs, reports and baseline updates.
 
 A `v*` tag publishes a GitHub Release **only after every matrix job succeeds**, using the same archives tested above.

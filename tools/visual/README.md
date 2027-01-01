@@ -1,11 +1,16 @@
 # Visual regression tests
 
-Every pull request, push to `main` and release tag runs this suite on **Gitea 1.27.3, 28.2.0 and 28.4.0**.
-Gitea 29 is not in this list yet: the approved baseline has no templates for it.
-The build/package/release job requires all visual jobs to pass.
+Every pull request, push to `main` and release tag runs this suite on **Gitea 1.27.3, 28.2.0, 28.4.0 and 29.0.0**.
+All four jobs must pass before CI builds the release candidate.
 
-The suite builds the approved commit in `baseline.json` and the candidate, installs their complete
-packages into two disposable Gitea containers, and seeds both through the API. It uses no developer
+[`baseline.json`](baseline.json) pins v0.2.2 for Gitea 1.27.x and 28.x. Gitea 29.x uses
+[`874bacc`](https://github.com/mechiland/gitea-theme-github/commit/874bacc195da7684c371219f36980ac07aec17ae), which
+includes the Gitea 29 UI fixes reviewed after v0.4.0.
+The runner matches the requested version against the listed series at a dot boundary. It stops before
+building if no baseline matches or more than one matches.
+
+The suite builds the selected commit and the candidate, installs their complete
+packages into two disposable Gitea containers, and seeds both with the same test data. It uses no developer
 database, migrations from GitHub, service credentials or pre-existing Gitea installation. Both servers
 bind to random loopback ports and are removed after the test run; their logs remain in the report.
 
@@ -18,10 +23,31 @@ and operating system**, using light/dark themes and 1440px/390px viewports. This
 specific to a developer's OS. The reference commit stays fixed until an intentional visual change is
 reviewed; it is not automatically replaced by the PR base or by the candidate.
 
-Coverage includes repository home, issue list, issue conversation, PR conversation, unified/split
-diffs, comment menus, reaction pickers and the inline reply editor. Menu checks also hit-test every
+Coverage includes repository home, issue lists and conversations, blank and YAML issue forms, PR conversations,
+unified/split diffs, comment menus, reaction pickers and the inline reply editor. Menu checks also hit-test every
 item (including the last one), so clipping/stacking failures cannot pass merely because an element
 exists in the DOM. Mobile split diffs check horizontal scroll restoration after the dropdown closes.
+On Gitea 29 a multi-line suggestion sits next to another review thread to catch menus painted behind it.
+
+## Gitea 29
+
+Each of the four theme and viewport combinations runs the nine shared tests plus 29 cases in
+[`gitea29.spec.mjs`](gitea29.spec.mjs). These check that controls are present and usable even if both
+screenshots would otherwise show the same missing control.
+
+| Area | Tested UI |
+| --- | --- |
+| Navigation and code | Dashboard overview, contribution year selector, keyboard shortcuts, code search, code owners and searchable file and Wiki outlines |
+| Review and merge | Single-commit navigation, rendered Markdown diffs, multi-line suggestions, merge queue and protected branch options |
+| Releases and packages | Latest and immutable releases, attachment digest, reactions and Terraform module tables |
+| Projects and Actions | Workflow editor and entry point, workflow pin and runner group access |
+| Administration | Authentication source filter, issue and PR creation permissions, security key rename, device authorization, token scopes and expiry, deploy key and token expiry |
+| Migration and Wiki | Mobile navigation, Bitbucket Cloud and Server, SSH migration fields and Wiki directory dialog |
+
+The fixture creates an isolated authentication source with placeholder values, registers a Chromium
+virtual security key on localhost and uploads a tiny Terraform module. It enables the SSH settings UI
+and a manual-only workflow. Only the HTTP port is exposed on loopback. No runner is registered.
+The module screenshot normalizes the ephemeral registry port in the install examples and submodule link.
 
 ## Run locally
 
@@ -32,6 +58,8 @@ npm ci
 npx playwright install chromium
 npm run test:visual                         # Gitea 28.4.0
 VISUAL_GITEA_VERSION=1.27.3 npm run test:visual
+VISUAL_GITEA_VERSION=29.0.0 npm run test:visual
+VISUAL_GITEA_VERSION=29.0.0 npm run test:visual -- gitea29.spec --project=dark-390
 npm run test:visual -- --project=light-390 --grep 'PR split menus'
 ```
 
@@ -47,7 +75,7 @@ PNGs, pixel diffs on comparison failures, traces, JSON results and both Gitea lo
 comparison fails the job; CI never uses `--update-snapshots` to accept new output.
 
 ```sh
-npx playwright show-report shots/visual/28.4.0/report
+npx playwright show-report shots/visual/29.0.0/report
 npx playwright show-trace <path-to-trace.zip>
 ```
 
@@ -57,7 +85,9 @@ The pixel threshold permits minor antialiasing differences (80 pixels at a per-p
 ## Approve an intentional visual change
 
 First inspect the failing report and actual/diff images for every affected version, theme and viewport.
-After reviewing the intended result, set `baseline.json`'s `ref` to the full SHA of the commit containing
-that theme change and update its description. Commit this explicit baseline change and rerun CI.
-That commit must be available in the repository history fetched by Actions. Changing the fixture or
+After reviewing the intended result, update the matching entry in `baseline.json` with the full commit SHA
+in `ref` and a description of the approved change. If only one series in a shared entry changes, move it to
+its own entry so the other series keep their reference. Commit the baseline change and rerun CI.
+That commit must remain in the history fetched by Actions. When a PR introduces its own reference
+commit, preserve that commit during merge. Changing the fixture or
 test suite itself applies identically to reference and candidate, so it normally needs no baseline change.
