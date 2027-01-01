@@ -1,11 +1,24 @@
 # Changelog
 
-## Unreleased
+## 0.4.1 - 2027-01-01
 
-- Make workflow pins, project automation and mobile repository creation and migration easier to find. Improve multi-line review suggestions, rendered diffs, reactions and searchable outlines on Gitea 29.
-- Keep device authorization, access token permissions, admin filters and Terraform module tables usable on narrow screens.
-- Keep the entire comment menu clickable above neighboring suggestions in mobile split diffs.
-- Add Gitea 29.0.0 to visual CI with its own reference commit and feature checks. Keep the approved reference for Gitea 1.27.x and 28.x.
+This patch keeps Gitea 29 features accessible on small screens and adds visual regression checks for Gitea 29.0.0 in [#14](https://github.com/mechiland/gitea-theme-github/pull/14).
+
+### Fixes
+
+- Keep the full comment menu clickable when another thread contains a multi-line suggestion in a mobile split diff. Improve suggested changes, rendered diffs, reactions and searchable file and Wiki outlines.
+- Show workflow pins without hovering and label project workflows on phones. Add repository creation and migration to the mobile navigation drawer.
+- Fit device authorization, token permissions and user filters to narrow screens. Keep Terraform module parameters aligned with their column headings.
+
+### Compatibility
+
+The same package supports Gitea 1.27.x, 28.x and 29.x. The visual suite now covers Gitea 1.27.3, 28.2.0, 28.4.0 and 29.0.0. Gitea 29 runs 29 additional scenarios in light and dark mode at both desktop and phone widths.
+
+### Upgrading from 0.4.0
+
+Download `gitea-theme-github-0.4.1-gitea1.27-28-29.tar.gz` or the matching `.zip`. Back up local customizations and extract the complete package over your existing installation. Reload the templates with `gitea manager reload-templates` or restart Gitea.
+
+[Full comparison](https://github.com/mechiland/gitea-theme-github/compare/v0.4.0...v0.4.1)
 
 ## 0.4.0 - 2027-01-01
 
