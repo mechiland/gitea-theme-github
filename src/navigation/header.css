@@ -16,6 +16,7 @@
  */
 
 .gh-app-header {
+  flex-wrap: nowrap; /* Gitea 29 wraps the mobile navbar. Let long repository names ellipsize instead. */
   gap: var(--base-size-12);
   min-height: var(--base-size-64);
   padding: var(--base-size-16);
