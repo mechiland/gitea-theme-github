@@ -441,6 +441,12 @@
     margin-left: -100%;
   }
 
+  /* In 29.x a multi-line suggestion can share a row with another thread. Each full-width
+     thread creates a stacking context above the code. Raise the one with the open menu. */
+  .code-diff-split tr.add-comment > td > .conversation-holder:has(.comment-code-cloud .ui.dropdown.active) {
+    z-index: var(--zIndex-dropdown);
+  }
+
   .code-diff .conversation-holder .comment-code-cloud {
     margin: var(--base-size-8);
   }
