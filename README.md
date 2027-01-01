@@ -5,6 +5,8 @@
 
 A GitHub look-and-feel theme for **Gitea 1.27.x, 28.x and 29.x** (tested on 1.27.3, 28.0.0–28.4.0 and 29.0.0; one package for all), in light, dark and auto (follows the OS color scheme).
 
+**[Preview the theme →](https://migaoshuo.com/gitea-theme-github/)** Drag the divider to compare stock Gitea with the GitHub theme. Switch versions, try light and dark modes, or view the same page on desktop and mobile.
+
 It is built from GitHub's own open-source design system, not by recolouring Gitea:
 - every color, size, radius, shadow, type and motion value comes from [Primer Primitives](https://primer.style/product/primitives/) (`@primer/primitives` 11.10.0);
 - every icon is an [Octicon](https://primer.style/octicons/) (19.38.0);

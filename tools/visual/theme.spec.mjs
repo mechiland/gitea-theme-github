@@ -1,6 +1,6 @@
 import {expect} from 'playwright/test';
 import {ISSUE_FORM_PATH} from './fixture.mjs';
-import {test, state, open, compare, expectUnclipped, reactionPicker} from './support.mjs';
+import {test, state, open, compare, views, preview, expectUnclipped, reactionPicker} from './support.mjs';
 
 function menuTrigger(page, prefix, kind) {
   // Gitea 29 dropped .context-dropdown but kept the comment header's kebab icon.
@@ -27,15 +27,16 @@ for (const [name, route] of [
   ['issue conversation', '/issues/1'],
   ['blank issue form', '/issues/new'],
 ]) {
-  test(name, async ({page, reference}, testInfo) => {
-    await open(reference, state.reference.url + state.repo + route);
-    await open(page, state.candidate.url + state.repo + route);
-    await compare(page, reference, testInfo, 'page.png');
+  test(name, async ({page, reference, native}, testInfo) => {
+    await Promise.all(views(page, reference, native).map(([p, server]) => open(p, server.url + state.repo + route)));
+    await compare(page, reference, testInfo, 'page.png', native);
   });
 }
 
-test('YAML issue form aligns and separates its fields', async ({page}, testInfo) => {
-  await open(page, state.candidate.url + state.repo + `/issues/new?template=${encodeURIComponent(ISSUE_FORM_PATH)}`);
+test('YAML issue form aligns and separates its fields', async ({page, native}, testInfo) => {
+  const route = state.repo + `/issues/new?template=${encodeURIComponent(ISSUE_FORM_PATH)}`;
+  await open(page, state.candidate.url + route);
+  if (native) await open(native, state.native.url + route);
   const form = page.locator('#new-issue');
   const panel = form.locator('.avatar-content-left-arrow');
   const title = form.locator('#issue_title');
@@ -49,7 +50,9 @@ test('YAML issue form aligns and separates its fields', async ({page}, testInfo)
   const outcome = form.locator('textarea[name="form-field-outcome"]');
   const submit = form.getByRole('button', {name: 'Create issue'});
   await expect(outcome).toBeVisible();
-  await testInfo.attach('issue-form', {body: await page.screenshot({animations: 'disabled', caret: 'hide'}), contentType: 'image/png'});
+  const png = await page.screenshot({animations: 'disabled', caret: 'hide'});
+  await testInfo.attach('issue-form', {body: png, contentType: 'image/png'});
+  await preview(page, native, testInfo, png);
 
   const [frame, titleBox, introBox, priorityBox, captionBox, dropdownBox, backgroundBox, contextBox, goalBox, outcomeBox, submitBox] =
     await Promise.all([panel, title, intro, priority, caption, dropdown, background, context, goal, outcome, submit].map((locator) => locator.boundingBox()));
@@ -65,17 +68,18 @@ test('YAML issue form aligns and separates its fields', async ({page}, testInfo)
 });
 
 for (const view of ['conversation', 'unified', 'split']) {
-  test(`PR ${view} menus`, async ({page, reference}, testInfo) => {
+  test(`PR ${view} menus`, async ({page, reference, native}, testInfo) => {
     const suffix = `/pulls/2${view === 'conversation' ? '' : `/files?style=${view}`}`;
     const prefix = view === 'conversation' ? '.code-comments-list' : '.code-diff .comment-code-cloud';
-    await open(reference, state.reference.url + state.repo + suffix);
-    await open(page, state.candidate.url + state.repo + suffix);
+    const pages = views(page, reference, native);
+    await Promise.all(pages.map(([p, server]) => open(p, server.url + state.repo + suffix)));
     for (const kind of ['context-dropdown', 'select-reaction']) {
+      if (native) await openMenu(native, prefix, kind);
       await openMenu(reference, prefix, kind);
       const menu = await openMenu(page, prefix, kind);
       await expectUnclipped(menu);
-      await compare(page, reference, testInfo, `${kind}.png`);
-      for (const p of [reference, page]) await p.mouse.click(4, 180);
+      await compare(page, reference, testInfo, `${kind}.png`, native);
+      for (const [p] of pages) await p.mouse.click(4, 180);
     }
     if (view === 'split' && testInfo.project.use.viewport.width === 390) {
       const trigger = menuTrigger(page, prefix, 'context-dropdown');
@@ -91,13 +95,30 @@ for (const view of ['conversation', 'unified', 'split']) {
   });
 }
 
-test('PR reply editor', async ({page, reference}, testInfo) => {
-  for (const [p, server] of [[reference, state.reference], [page, state.candidate]]) {
+test('PR reply editor', async ({page, reference, native}, testInfo) => {
+  for (const [p, server] of views(page, reference, native)) {
     await open(p, server.url + state.repo + '/pulls/2');
     const reply = p.locator('.code-comments-list .comment-form-reply').first();
     await reply.click();
     await expect(p.locator('.code-comments-list form.comment-form').first()).toBeVisible();
     await reply.evaluate((el) => window.scrollBy(0, el.closest('.conversation-holder').getBoundingClientRect().top - 20));
   }
-  await compare(page, reference, testInfo, 'reply.png');
+  await compare(page, reference, testInfo, 'reply.png', native);
 });
+
+// These overview pages complement the more specific menu and form regression checks.
+if (state.preview) {
+  for (const [name, route] of [
+    ['Source file', state.repo + '/src/branch/main/src/colors.go'],
+    ['Commit history', state.repo + '/commits/branch/main'],
+    ['Pull request list', state.repo + '/pulls'],
+    ['Pull request', state.repo + '/pulls/2'],
+    ['Files changed', state.repo + '/pulls/2/files'],
+    ['Profile settings', '/user/settings'],
+  ]) {
+    test(name, async ({page, native}, testInfo) => {
+      await Promise.all([open(page, state.candidate.url + route), open(native, state.native.url + route)]);
+      await preview(page, native, testInfo);
+    });
+  }
+}

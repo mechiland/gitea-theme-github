@@ -1,0 +1,62 @@
+// Public slugs and labels are independent of Playwright report paths. The optional final
+// column is the capture key (a normalized test title). An explicit list keeps reports private.
+export const groups = [
+  ['repo', 'Repository', '仓库', [
+    ['repository', 'Repository home', '仓库首页'],
+    ['source-file', 'Source file', '源代码'],
+    ['commit-history', 'Commit history', '提交记录'],
+    ['search', 'Code search', '代码搜索', 'unified-code-search', 29],
+    ['outline', 'File outline', '文件目录', 'file-searchable-outline', 29],
+    ['wiki', 'Wiki outline', 'Wiki 目录', 'wiki-searchable-outline', 29],
+    ['shortcuts', 'Keyboard shortcuts', '键盘快捷键', 'shortcut-help-and-search-focus', 29],
+  ]],
+  ['issue-opened', 'Issues', '议题', [
+    ['issue-list', 'Issue list', '议题列表'],
+    ['issue-conversation', 'Issue conversation', '议题讨论'],
+    ['blank-issue-form', 'New issue', '新建议题'],
+    ['issue-template', 'Issue template', '议题模板', 'yaml-issue-form-aligns-and-separates-its-fields'],
+  ]],
+  ['git-pull-request', 'Pull requests', '拉取请求', [
+    ['pull-request-list', 'Pull request list', '拉取请求列表'],
+    ['pull-request', 'Pull request overview', '拉取请求概览'],
+    ['files-changed', 'Files changed', '文件变更'],
+    ['conversation', 'Comment menu', '评论菜单', 'pr-conversation-menus'],
+    ['reactions', 'Comment reactions', '评论表情', 'pr-conversation-menus-reactions'],
+    ['unified', 'Unified diff menu', '统一视图菜单', 'pr-unified-menus'],
+    ['unified-reactions', 'Unified diff reactions', '统一视图表情', 'pr-unified-menus-reactions'],
+    ['split', 'Split diff menu', '分栏视图菜单', 'pr-split-menus'],
+    ['split-reactions', 'Split diff reactions', '分栏视图表情', 'pr-split-menus-reactions'],
+    ['reply', 'Inline reply', '行内回复', 'pr-reply-editor'],
+    ['commit', 'Single commit review', '逐提交审查', 'review-one-commit', 29],
+    ['suggestions', 'Multi-line suggestions', '多行代码建议', 'multi-line-code-suggestion', 29],
+    ['markdown', 'Rendered Markdown diff', 'Markdown 渲染差异', 'rendered-markdown-diff', 29],
+    ['queue-entry', 'Queue a pull request', '加入合并队列', 'pr-queue-entry', 29],
+    ['merge-queue', 'Merge queue', '合并队列', null, 29],
+  ]],
+  ['workflow', 'Actions and projects', '工作流与项目', [
+    ['workflow-pin', 'Pinned workflows', '工作流置顶', null, 29],
+    ['projects', 'Project board', '项目看板', 'project-workflow-entry', 29],
+    ['project-automation', 'Project automation', '项目自动化', null, 29],
+    ['runners', 'Runner groups', '运行器组权限', 'runner-group-access', 29],
+  ]],
+  ['package', 'Releases and packages', '发布与软件包', [
+    ['releases', 'Release assets and reactions', '发布附件与表情', 'immutable-release-digest-and-reactions', 29],
+    ['latest', 'Publish a release', '发布新版本', 'latest-release-option', 29],
+    ['terraform', 'Terraform modules', 'Terraform 模块', 'terraform-module-inputs-and-outputs', 29],
+  ]],
+  ['person', 'Your account', '个人账户', [
+    ['dashboard', 'Dashboard', '仪表盘', 'dashboard-overview', 29],
+    ['profile-settings', 'Profile settings', '个人设置'],
+    ['device-authorization', 'Device authorization', '设备授权', null, 29],
+    ['security-key', 'Rename security key', '重命名安全密钥', 'rename-security-key', 29],
+    ['token', 'Access token permissions', '令牌权限', 'token-expiration-and-commit-status-permissions', 29],
+  ]],
+  ['gear', 'Settings and migration', '设置与迁移', [
+    ['branches', 'Branch protection', '分支保护', 'branch-deletion-and-queue-policy', 29],
+    ['permissions', 'Creation permissions', '创建权限', 'issue-and-pull-request-creation-permissions', 29],
+    ['deploy-keys', 'Deploy credentials', '部署凭据', 'deploy-credentials-expire', 29],
+    ['users', 'Filter users', '用户筛选', 'filter-users-by-authentication-source', 29],
+    ['bitbucket', 'Bitbucket migration', 'Bitbucket 迁移', 'bitbucket-migration-options', 29],
+    ['ssh', 'SSH migration', 'SSH 迁移', 'ssh-migration-form', 29],
+  ]],
+];

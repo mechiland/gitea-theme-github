@@ -16,6 +16,8 @@ if (matches.length !== 1) throw new Error(`Expected one approved visual baseline
 const [baseline] = matches;
 if (!/^[a-f0-9]{40}$/.test(baseline.ref)) throw new Error('The visual baseline must pin an approved, full commit SHA.');
 const output = path.resolve('shots/visual', version);
+const preview = process.env.VISUAL_PREVIEW === '1' ? path.resolve('shots/preview', version) : null;
+if (preview) fs.rmSync(preview, {recursive: true, force: true});
 fs.rmSync(output, {recursive: true, force: true});
 fs.mkdirSync(output, {recursive: true});
 fs.mkdirSync('.cache/visual', {recursive: true});
@@ -40,6 +42,11 @@ try {
   const candidate = await startGitea({version, label: 'candidate', packageDir: path.join(root, 'dist/package/gitea-theme-github'), directory, servers});
   browser = await launchBrowser();
   const state = {version, repo: REPO, baseline, reference: await login(browser, reference, directory, 'reference'), candidate: await login(browser, candidate, directory, 'candidate')};
+  if (preview) {
+    const native = await startGitea({version, label: 'native', directory, servers});
+    state.native = await login(browser, native, directory, 'native');
+    state.preview = preview;
+  }
   await browser.close();
   browser = null;
   const stateFile = path.join(directory, 'state.json');
