@@ -47,7 +47,9 @@ screenshots would otherwise show the same missing control.
 The fixture creates an isolated authentication source with placeholder values, registers a Chromium
 virtual security key on localhost and uploads a tiny Terraform module. It enables the SSH settings UI
 and a manual-only workflow. Only the HTTP port is exposed on loopback. No runner is registered.
-The module screenshot normalizes the ephemeral registry port in the install examples and submodule link.
+The Wiki test verifies the complete clone URL against its own instance before replacing its random
+port with `3000` for the screenshot. Terraform install examples and the submodule link also normalize
+the registry port. Both servers receive the same module archive so the displayed file size matches.
 
 ## Run locally
 

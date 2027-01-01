@@ -94,7 +94,19 @@ feature('Merge queue', repo + '/queue/main', async p => {
 
 for (const [name, path] of [['File', '/src/branch/main/guide.md'], ['Wiki', '/wiki/Design']]) {
   feature(name + ' searchable outline', repo + path, async p => {
-    if (name === 'File') await expect(p.locator('.file-codeowners')).toBeVisible();
+    if (name === 'File') {
+      await expect(p.locator('.file-codeowners')).toBeVisible();
+    } else {
+      // Verify the real clone target before normalizing the two instances' random ports.
+      const clone = p.locator('.gh-wiki-clone-url');
+      await expect(clone).toBeVisible();
+      await expect(clone).toHaveValue(`${new URL(p.url()).origin}${repo}.wiki.git`);
+      await clone.evaluate(input => {
+        const url = new URL(input.value);
+        url.port = '3000';
+        input.value = url.href;
+      });
+    }
     await p.locator('button[data-global-init="initTocPopup"]').click();
     const popup = p.locator('.tippy-box:has(.toc-menu)');
     await expect(popup.locator('.toc-menu a')).toHaveCount(8);
