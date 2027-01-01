@@ -1,15 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2027-01-01
+
+One package now supports Gitea 1.27.x, 28.x and 29.x. Thanks to [@indigo423](https://github.com/indigo423) for the Gitea 29 support and expanded compatibility checks in [#13](https://github.com/mechiland/gitea-theme-github/pull/13).
 
 ### Fixes
 
-- Keep the timeline line from showing through the "Sign in to join this conversation" and archived-repository notices on issues and pull requests.
+- Fix the Wiki error on Gitea 29 and restore links on file, blame and commit pages. Add the table of contents to Wiki pages and rendered files.
+- Update dialogs, release pages, migration cards, dashboard lists and settings forms for Gitea 29. Keep the mobile header on one row when repository names are long.
+- Hide the issue and pull request timeline behind sign-in and archived-repository notices.
 
 ### Compatibility
 
-- Support Gitea 29.x in the same package, verified on 29.0.0 next to 1.27.3 and 28.0.0–28.4.0. The runtime template `repo/toc_popup.tmpl` is new.
-- Compare the native theme's markup and the GitHub themes' links with Gitea's own pages on every supported version.
+- Test the same archive on Gitea 1.27.3, 28.0.0–28.4.0 and 29.0.0. Check native theme markup, link targets and translations against Gitea’s own pages. Visual regression tests cover 1.27.3, 28.2.0 and 28.4.0.
+- On Gitea 29, the single-commit view in a pull request uses Gitea’s own commit bar.
+
+### Upgrading from 0.3.1
+
+Download `gitea-theme-github-0.4.0-gitea1.27-28-29.tar.gz` or the matching `.zip`. Update any scripts that use the old `-gitea1.27-28` filename suffix.
+
+Back up local template customizations. Extract the full package, including the new `templates/repo/toc_popup.tmpl`, over the existing installation. Run `gitea manager reload-templates` or restart Gitea.
+
+[Full comparison](https://github.com/mechiland/gitea-theme-github/compare/v0.3.1...v0.4.0)
 
 ## 0.3.1 - 2026-12-01
 
