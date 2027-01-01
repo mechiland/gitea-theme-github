@@ -1,3 +1,28 @@
+/* Device authorization (29.x). The upstream 500px max-width overrides the usual mobile gutters. */
+.ui.container:has(> #oauth2-device-panel) {
+  width: calc(100% - 2 * var(--page-margin-x));
+}
+
+#oauth2-device-panel {
+  margin-block: var(--base-size-32);
+}
+
+#oauth2-device-panel .ui.header {
+  font-size: var(--text-body-size-large);
+}
+
+#oauth2-device-panel input[name="user_code"] {
+  min-height: var(--base-size-40);
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-large);
+  text-align: center;
+}
+
+#oauth2-device-panel .ui.form .ui.primary.button {
+  width: 100%;
+  min-height: var(--base-size-40);
+}
+
 /* Forgot / reset password, activation, 2FA and OpenID pages — same visual system as sign-in: logo + title,
  * no Box, 40px controls, full-width primary button. Gitea separates the field from the button with a plain
  * .divider; github.com uses the 16px field rhythm instead. */

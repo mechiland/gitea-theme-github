@@ -371,9 +371,9 @@
     font-size: 0;
   }
 
-  /* Close / Reopen and Delete keep their text (no icon): circle-slash vs trash alone did not tell them apart and
-     both act at once (link-action) — Fullscreen, Edit (pencil) and New column (+) stay IconButtons */
-  .project-header > .compact > .link-action {
+  /* Name the workflow entry alongside the actions that take effect immediately.
+     Fullscreen, Edit and New column stay IconButtons. */
+  .project-header > .compact > :is(.link-action, [href$="/workflows"]) {
     width: auto;
     padding: 0 var(--control-medium-paddingInline-normal);
     font-size: var(--text-body-size-medium);
@@ -381,6 +381,11 @@
 
   .project-header > .compact > .link-action > .svg {
     display: none;
+  }
+
+  .project-header > .compact:has([href$="/workflows"]) {
+    flex-wrap: wrap;
+    row-gap: var(--base-size-4);
   }
 }
 

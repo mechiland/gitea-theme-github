@@ -105,6 +105,21 @@
   gap: var(--base-size-8);
 }
 
+/* 29.x adds Authentication Source when the instance has a login provider. The four
+   filters can be wider than the whole panel, even before the search input. */
+#user-list-search-form,
+#user-list-search-form > .ui.secondary.menu {
+  flex-wrap: wrap;
+}
+
+#user-list-search-form > :first-child {
+  min-width: min(100%, 2 * var(--base-size-128));
+}
+
+#user-list-search-form > .ui.secondary.menu {
+  max-width: 100%;
+}
+
 /* list tables: cells stay on one line (DataTable); a table wider than the Box scrolls inside it (Gitea:
    .admin .ui.table.segment overflow-x auto) */
 .admin .flex-container-main .ui.table:has(th[data-sortt-asc]) > tbody {

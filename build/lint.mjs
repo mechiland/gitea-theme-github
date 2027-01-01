@@ -55,6 +55,8 @@ const IMPORTANT_DISPLAY_ALLOW = new Set([
   '.blame .lines-commit .blame-time.not-mobile',
   '.repository .diff-detail-box .diff-detail-stats',
 ]);
+// 29.x forces display:block on every cell on mobile. Only the UA's native table layout is allowed here.
+const PACKAGE_TABLE_PARTS = '.packages-content-left > .ui.attached.segment > table.ui.table:not(.unstackable) :is(thead, tbody, tr, th, td):not(.tw-hidden, [hidden])';
 
 // PERF-2 (2026-10-12): Chrome restyles every element that can match a rule's subject on *any* class change when a
 // compound in front of that subject contains :has() or an attribute selector on class ([class*=…], [class="…"]),
@@ -213,7 +215,11 @@ export async function lintFolder(folder) {
       const {errors, warnings} = lintValue(d.prop, d.value);
       for (const msg of errors) result.errors.push({file: path.relative(ROOT, file), line: d.source?.start?.line, msg: `${d.prop}: ${msg}`});
       for (const msg of warnings) result.warnings.push({file: path.relative(ROOT, file), line: d.source?.start?.line, msg: `${d.prop}: ${msg}`});
-      if (important && /^(display|visibility)$/.test(d.prop) && !(d.prop === 'display' && IMPORTANT_DISPLAY_ALLOW.has(d.parent?.selector?.replace(/\s+/g, ' ').trim()))) result.errors.push({file: path.relative(ROOT, file), line: d.source?.start?.line, msg: `${d.prop} not allowed in gh-important`});
+      if (important && /^(display|visibility)$/.test(d.prop)) {
+        const selector = d.parent?.selector?.replace(/\s+/g, ' ').trim();
+        const allowed = d.prop === 'display' && (IMPORTANT_DISPLAY_ALLOW.has(selector) || (selector === PACKAGE_TABLE_PARTS && d.value === 'revert'));
+        if (!allowed) result.errors.push({file: path.relative(ROOT, file), line: d.source?.start?.line, msg: `${d.prop} not allowed in gh-important`});
+      }
     });
     root.walkRules((r) => {
       if (r.parent?.type === 'atrule' && /keyframes/.test(r.parent.name)) return;

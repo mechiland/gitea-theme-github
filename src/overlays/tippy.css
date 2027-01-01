@@ -86,6 +86,33 @@
   color: var(--fgColor-muted);
 }
 
+/* The 29.x outline and emoji picker both live in menu portals. Preserve heading depth and give
+   each emoji one square hit target instead of the horizontal insets of a text menu item. */
+.tippy-box .toc-menu .item {
+  padding-inline-start: calc(var(--base-size-8) + (var(--depth, 1) - 1) * var(--base-size-16));
+}
+
+.tippy-box .toc-filter.ui.input {
+  margin: 0 var(--base-size-8) var(--base-size-8);
+}
+
+.tippy-box .reaction-picker {
+  gap: var(--base-size-4);
+  padding-inline: var(--base-size-8);
+}
+
+.tippy-box[data-theme="menu"] .reaction-picker .item {
+  width: var(--control-medium-size);
+  height: var(--control-medium-size);
+  padding: 0;
+  margin: 0;
+  font-size: var(--text-body-size-large);
+}
+
+.tippy-box .reaction-picker .item[data-has-reacted="true"] {
+  background: var(--reactionButton-selected-bgColor-rest);
+}
+
 /* ---------- box-with-header theme (e.g. stopwatch, issue hover card) ---------- */
 .tippy-box[data-theme="box-with-header"] .tippy-content {
   border-radius: var(--borderRadius-large);

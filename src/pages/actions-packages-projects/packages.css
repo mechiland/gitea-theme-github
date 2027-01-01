@@ -246,6 +246,26 @@ html:lang(en) .packages p:has(> .label-list + strong:last-child)::after {
   min-width: 0;
 }
 
+/* 29.x Terraform modules use tables directly inside the Inputs and Outputs cards. */
+.packages-content-left > .ui.attached.segment:has(> table.ui.table) {
+  overflow-x: auto;
+}
+
+.packages-content-left > .ui.attached.segment > table.ui.table td {
+  vertical-align: top;
+}
+
+.packages-content-left > .ui.attached.segment > table.ui.table td code:empty::before {
+  content: "—";
+  color: var(--fgColor-muted);
+}
+
+@media (max-width: 767.98px) {
+  .packages-content-left > .ui.attached.segment > table.ui.table :is(th, td) {
+    padding: var(--base-size-8) var(--base-size-6);
+  }
+}
+
 /* Boxes of the main column: 16px between them (header + segment pairs) */
 
 /* install captions: 12px --fgColor-muted with a muted 16px octicon (github.com "Install from the command line:") */

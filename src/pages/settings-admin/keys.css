@@ -58,6 +58,33 @@
   line-height: var(--text-body-lineHeight-medium);
 }
 
+/* 29.x access tokens. Keep the scope and its three radio labels together on narrow screens. */
+@media (max-width: 767.98px) {
+  #access-token-panel .ui.table.unstackable tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: var(--base-size-8);
+    border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
+  }
+
+  #access-token-panel .ui.table.unstackable td {
+    padding: var(--base-size-4);
+    border: 0;
+  }
+
+  #access-token-panel .ui.table.unstackable td:first-child {
+    grid-column: 1 / -1;
+    font-weight: var(--base-text-weight-semibold);
+  }
+
+  #access-token-panel .gt-checkbox:has(input[name^="scope-"]) {
+    min-height: var(--control-medium-size);
+    gap: var(--base-size-4);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* access tokens: the name is a disclosure summary (applications.tmpl: details > summary > span.item-title). Gitea's
    .item-title is inline-flex (flex-list.css), so a long name cannot wrap and drops below the ▸ marker at 390px —
    inline text wraps beside the marker like github.com's token names */

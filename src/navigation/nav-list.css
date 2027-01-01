@@ -222,11 +222,12 @@
    The glyphs are Gitea's own Octicon files (/assets/img/svg/octicon-*.svg, same origin, cached) used as masks: ~20
    icons as data URIs would cost ~15 KB per theme file; a url() costs ~40 B. Items without a mapping keep the 16px
    slot empty (transparent default mask), never a filled square. */
-.flex-container-nav > .menu > .header:first-child {
+/* Project workflows have their own group title and live status icons. */
+.flex-container-nav:where(:not(#project-workflows *)) > .menu > .header:first-child {
   display: none;
 }
 
-.flex-container-nav :is(.menu:has(> .header:first-child) > a.item, .menu:has(> .header:first-child) > details > summary)::before {
+.flex-container-nav:where(:not(#project-workflows *)) :is(.menu:has(> .header:first-child) > a.item, .menu:has(> .header:first-child) > details > summary)::before {
   content: "";
   display: block;
   position: static;

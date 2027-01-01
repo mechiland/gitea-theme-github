@@ -257,6 +257,22 @@
     white-space: normal;
   }
 
+  /* 29.x multi-line reviews add a line range beside the review badge and menu. */
+  .comment-header:has(.code-comment-range) {
+    flex-wrap: wrap;
+  }
+
+  .comment-header-right:has(.code-comment-range) {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+
+  .code-comment-range {
+    margin-inline-end: auto;
+    color: var(--fgColor-muted);
+    font-size: var(--text-body-size-small);
+  }
+
   .comment-header-left > .inline-timeline-avatar {
     display: inline-flex;
     margin-right: var(--base-size-4);
